@@ -102,14 +102,15 @@ R2, R3, R5, O2, O3, C2, H3 sind Alternativen, falls ein Schritt nicht wirkt. H3 
 
 ## Nachtrag: Schuhe am echten G1 (01.12.)
 
-Der echte G1 trägt Kinder-Turnschuhe Größe 35 zur Dämpfung und zum Schutz (Foto von Claas). Die Simulation kennt keinen Schuh, sie rechnet mit dem nackten, starren Fuß. Umriss am 01.12. auf A4-Karopapier abgezeichnet (5-mm-Raster, Geodreieck als Maßstab). Daraus, nach Abzug von ~0,5 cm für die Bleistiftlinie: **Länge ~23,9 cm, Breite Ballen ~9,8 cm, Mittelfuß ~7,9 cm, Ferse ~7,3 cm**. Der Umriss zeigt die größte Ausdehnung des Schuhs; die Fläche, die wirklich den Boden berührt, ist wegen der aufgebogenen Spitze etwas kürzer. Seitenfoto (Geodreieck, perspektivisch auf die Schuhlänge korrigiert): **Sohle Ferse ~2,1 cm, Ballen ~1,6 cm** (Sprengung ~0,5 cm), **Spitze unbelastet ~1 cm aufgebogen**, angezogen biegt sie sich laut Claas wieder etwas zurück. Unbelastet liegen etwa 20 cm der Sohle flach auf. Die weiße Sohle entspricht laut Claas fast genau der echten Standhöhe. Es fehlen noch Masse und der Sitz des Roboterfußes im Schuh.
+Der echte G1 trägt Kinder-Turnschuhe Größe 35 zur Dämpfung und zum Schutz (Foto von Claas). Die Simulation kennt keinen Schuh, sie rechnet mit dem nackten, starren Fuß. Umriss am 01.12. auf A4-Karopapier abgezeichnet (5-mm-Raster, Geodreieck als Maßstab). Daraus, nach Abzug von ~0,5 cm für die Bleistiftlinie: **Länge ~23,9 cm, Breite Ballen ~9,8 cm, Mittelfuß ~7,9 cm, Ferse ~7,3 cm**. Der Umriss zeigt die größte Ausdehnung des Schuhs; die Fläche, die wirklich den Boden berührt, ist wegen der aufgebogenen Spitze etwas kürzer. Seitenfoto (Geodreieck, perspektivisch auf die Schuhlänge korrigiert): **Sohle Ferse ~2,1 cm, Ballen ~1,6 cm** (Sprengung ~0,5 cm), **Spitze unbelastet ~1 cm aufgebogen**, angezogen biegt sie sich laut Claas wieder etwas zurück. Unbelastet liegen etwa 20 cm der Sohle flach auf. Die weiße Sohle entspricht laut Claas fast genau der echten Standhöhe. Foto am Roboter: Spitze auch angezogen ~1 cm aufgebogen; die Unterschenkelachse liegt ~9,7 cm vor der Schuhferse (±1,5 cm), die Schuhspitze damit nur ~14,2 cm vor dem Knöchel. Der Roboterfuß sitzt also eher vorn im Schuh, hinten bleiben ~3–4 cm leerer Schuh. Es fehlt noch die Masse.
 
 | Thema | Sim heute | Mit Schuh (geschätzt) | Folge |
 | --- | --- | --- | --- |
 | Länge Kontaktfläche | 20,8 cm | 23,9 cm (Umriss) | weniger Spielraum auf der Stufe |
 | Spielraum auf 30-cm-Stufe | ±4,6 cm | ±3,0 cm | mittig Aufsetzen wird noch wichtiger |
 | Spielraum auf 26-cm-Stufe | ±2,6 cm | ±1,0 cm | praktisch kein Spielraum, C1 (Stufentiefe) wird Pflicht |
-| Spitze vor dem Knöchel | 13,5 cm | ~16,4 cm (Sitz im Schuh geschätzt) | mehr Anstoßen beim Aufstieg, R4/R5 vorziehen |
+| Spitze vor dem Knöchel | 13,5 cm | ~14,2 cm | kaum mehr Anstoßen vorn als barfuß |
+| Ferse hinter dem Knöchel | 6,0 cm | ~9,7 cm | Ferse ragt beim Abstieg über die Kante, Ferse stößt beim Aufstieg an die Stufe dahinter |
 | Sohlendicke | 0 | Ferse 2,1 cm, Ballen 1,6 cm, weich | Bein effektiv ~2 cm länger, Fuß ~1,5° nach vorn geneigt |
 | Kontakt | starr | gedämpft, Spitze/Ferse aufgebogen | weichere Landung, evtl. Nachschwingen; B1 (Ballen) weniger nötig |
 | Reibung | 0,3–1,25 zufällig | Gummisohle, eher hoch | Schwäche bei μ < 0,3 auf trockenem Boden weniger kritisch |
@@ -117,7 +118,7 @@ Der echte G1 trägt Kinder-Turnschuhe Größe 35 zur Dämpfung und zum Schutz (F
 
 **Vorschläge (je eine Variable):**
 
-- **S0 Schuh vermessen:** Umriss und Sohle erledigt. Es fehlen Masse und wo der Roboterfuß im Schuh sitzt (Abstand Schuhferse bis Knöchelachse).
+- **S0 Schuh vermessen:** Umriss, Sohle und Sitz (grob) erledigt. Es fehlen die Masse und eine direkte Messung Schuhferse bis Knöchelachse.
 - **M0 misst den Schuh schon mit:** `randueberstand_schuh_pct` und `schuh_anstoesse_pro_m` prüfen geometrisch einen Schuh-Umriss (Umriss aus der Messung, Parameter `--schuh_*`). Die Sim-Physik ändert sich dadurch nicht.
 - **S1 Kollisionsform des Fußes an den Schuh anpassen** (Umriss + 2 cm Sohle), neuer Lauf ab L3. Umsetzung als eigene Kopie der Roboterbeschreibung unter `claas/`, nicht in `vendor/`. Dasselbe im MuJoCo-Modell für Sim-to-Sim.
 - **S2 Nachgiebigen Kontakt am Fuß** einstellen bzw. randomisieren (PhysX „compliant contact“: Steifigkeit und Dämpfung im Fußmaterial) plus Fußmasse +0–0,3 kg. Ob sich das pro Reset randomisieren lässt oder nur pro Lauf, muss in Isaac Lab 2.3 geprüft werden.
@@ -126,7 +127,7 @@ Reihenfolge: S0 → M0 (mit Schuh-Umriss) → S1 vor dem nächsten Realtest, S2 
 
 ## Offene Fragen
 
-- Schuh: Masse und Sitz des Roboterfußes im Schuh fehlen noch (Umriss und Sohle sind gemessen).
+- Schuh: Masse fehlt; Abstand Schuhferse bis Knöchelachse direkt nachmessen (Foto ergibt ~9,7 ± 1,5 cm).
 - Knöchelmomente am echten G1 (Parallelgetriebe) prüfen; davon hängt B1 ab.
 - Welche Treppe beim Realtest (Höhe, Tiefe)? Danach richten sich C1 und M0.
 - Mit Katya klären, ob H1 `k8_batch_planner` ohne Zustandsautomat nutzen kann.

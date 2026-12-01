@@ -40,16 +40,16 @@ parser.add_argument("--seconds", type=float, default=120.0, help="simulierte Zei
 # Echter G1 traegt Kinder-Turnschuhe Gr. 35 (Claas, 01.12.). Die Sim kennt keinen Schuh; hier wird nur
 # geometrisch geprueft, was der Schuh bedeutet. Masse aus dem Umriss auf A4 (01.12.): Laenge ~23,9 cm,
 # Ballen ~9,8 cm, Mittelfuss ~7,9 cm, Ferse ~7,3 cm breit (Bleistiftlinie ~0,5 cm abgezogen).
-# Wo der Roboterfuss im Schuh sitzt, ist geschaetzt (Ferse 1,5 cm hinter der Roboterferse).
-parser.add_argument("--schuh_vorne", type=float, default=0.164, help="m vor ankle_roll_link bis Schuhspitze")
-parser.add_argument("--schuh_hinten", type=float, default=0.075, help="m hinter ankle_roll_link bis Ferse")
+# Sitz im Schuh aus Foto am Roboter (01.12.): Unterschenkelachse ~9,7 cm vor der Schuhferse (+-1,5 cm).
+parser.add_argument("--schuh_vorne", type=float, default=0.142, help="m vor ankle_roll_link bis Schuhspitze")
+parser.add_argument("--schuh_hinten", type=float, default=0.097, help="m hinter ankle_roll_link bis Ferse")
 parser.add_argument("--schuh_halbbreite_vorne", type=float, default=0.049, help="m, Ballen")
 parser.add_argument("--schuh_halbbreite_mitte", type=float, default=0.040, help="m, Mittelfuss")
 parser.add_argument("--schuh_halbbreite_hinten", type=float, default=0.036, help="m, Ferse")
-# Seitenfoto (01.12.): Sohle Ferse ~2,1 cm, Ballen ~1,6 cm, Spitze unbelastet ~1 cm aufgebogen, angezogen weniger.
+# Seitenfotos (01.12.): Sohle Ferse ~2,1 cm, Ballen ~1,6 cm, Spitze ~1 cm aufgebogen (auch angezogen am Roboter).
 # Die Schuhunterseite bewegt sich am echten Roboter wie die Sim-Sohle (alles ~2 cm hoeher), daher bleibt
 # z = Sim-Sohle; nur die Spitze liegt um die Aufbiegung hoeher.
-parser.add_argument("--schuh_spitze_hoch", type=float, default=0.005, help="m Aufbiegung der Spitze, angezogen")
+parser.add_argument("--schuh_spitze_hoch", type=float, default=0.010, help="m Aufbiegung der Spitze, angezogen")
 cli_args.add_rsl_rl_args(parser)
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
