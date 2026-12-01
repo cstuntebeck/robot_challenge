@@ -199,6 +199,15 @@ Ergebnisse folgen.
 - **STL der Halterung (01.12. abends):** Neigung 62,44° bestätigt. Tiefen-Ursprung auf der Mittellinie (y = 0) und **6,6 cm höher** als angenommen: (0,141, 0, 0,226) m im `torso_link`-Rahmen. Annahme: STL im Rahmen von `torso_link.STL`, daher +10 mm gegenüber unserem rev-1.0-Modell.
 - **Kette 2** (`kette_hm2.sh`, STL-Lage + neuer Füllwert): H0b Test, H1b Eval Kamera ideal/realistisch, H6 = H2 neu, H7 = H3 neu, Video VH6.
 
+### P1: Critic mit privilegierten Infos (01.12., Claas)
+
+- **Frage:** Lernt der Lehrer besser, wenn der Critic zusätzlich Reibung, Masse und Fuß-Kontaktkräfte sieht (Vorlesung RL_v2, Folie 12)?
+- **Änderung (eine Variable):** nur die Critic-Beobachtung von L3 wächst um 9 Werte: Haftreibung je Fuß, Zusatzmasse, Kontaktkraft je Fuß (x, y, z). Policy, Rewards, Gelände und DR wie L3. Code: [`claas/critic_privilegiert/`](../claas/critic_privilegiert/README.md).
+- **Start:** L3 (`model_19995.pt`). Actor wird 1:1 geladen. Die neuen Critic-Eingänge werden mit Gewicht 0 angehängt, der Critic startet also mit der L3-Wertfunktion.
+- **Lauf:** Smoke-Test, dann 4000 Iterationen, dann Videos (Kette `claas/critic_privilegiert/kette_critic_priv.sh`).
+- **Ergebnis:** läuft.
+- **Kennzahlen zum Vergleich mit L3:** Sturzrate, Geschw.-Fehler, Dreh-Fehler, Geländestufe.
+
 ---
 
 ## Stand der Empfehlung (01.12., Auswertung A11 vom 24.11.)
