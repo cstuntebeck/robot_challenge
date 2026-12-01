@@ -73,7 +73,7 @@ claas/                      Ausführung
   deploy/                     Export (TorchScript/ONNX) und Prüfung der Deploy-Pakete
   eds/                        Höhenkarten-Schätzung (CD2)
 scripts/                    Container-Wrapper, Basis-Submit-Skripte
-docs/                       EXPERIMENTE.md (Laborbuch), PARAMETER.md (MDP + PPO)
+docs/                       EXPERIMENTE.md (Laborbuch), PARAMETER.md (MDP + PPO), IDEEN_FUSSPLATZIERUNG.md (geplant)
 ```
 
 Nicht im Repository:
