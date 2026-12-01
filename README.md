@@ -72,6 +72,7 @@ claas/                      Ausführung
   sim2sim/                    MuJoCo-Transfer und Checkpoint-Vergleich
   deploy/                     Export (TorchScript/ONNX) und Prüfung der Deploy-Pakete
   eds/                        Höhenkarten-Schätzung (CD2)
+  heightmap/                  Höhenkarte aus 2× D435 an der Brust, mit realistischen Fehlern (CD2/CD3)
 scripts/                    Container-Wrapper, Basis-Submit-Skripte
 docs/                       EXPERIMENTE.md (Laborbuch), PARAMETER.md (MDP + PPO)
 ```
