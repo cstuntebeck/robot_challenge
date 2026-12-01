@@ -53,10 +53,11 @@ graph LR
   A8 --> L3[L3 / EDS, CD2]
   style A5 fill:#d4edda
   style A8 fill:#d4edda
+  style A11 fill:#a8d5b5
   style L2 fill:#d1ecf1
 ```
 
-Grün sind die Kandidaten für den echten Roboter, blau ist die Vorlage für den Schüler (CD2). A7b und A7c sind Ablationen zu A7 und im Bild nicht eingezeichnet.
+Grün sind die Kandidaten für den echten Roboter (dunkelgrün: Hauptkandidat A11), blau ist die Vorlage für den Schüler (CD2). A7b und A7c sind Ablationen zu A7 und im Bild nicht eingezeichnet.
 
 ---
 
@@ -134,15 +135,17 @@ Training dauert ~1,5 h pro 4000 Iterationen auf einer H200. V100-Knoten laufen m
 
 Sturzraten:
 
-| Szenario | A5 | A5s2 | **A8** | A9 |
-| --- | --- | --- | --- | --- |
-| E0 nominal | 0,3 % | 0,2 % | **0,05 %** | 0,06 % |
-| E1 glatt (μ 0,15–0,3) | 44 % | 55 % | **39 %** | 47 % |
-| E2 Stöße 1,5 m/s alle 2–4 s | 7 % | 7,3 % | **2,7 %** | 6,8 % |
-| E3 Latenz 30–40 ms | 0,5 % | 0,4 % | **0,2 %** | |
-| E4 Last +4–6 kg | 0,2 % | 0,5 % | **0,1 %** | |
-| E5 Motor 70–80 % | 0,4 % | 0,7 % | **0,15 %** | |
-| E6 kombiniert | 21 % | 23 % | **10 %** | 14 % |
+| Szenario | A5 | A5s2 | A8 | A9 | **A11** |
+| --- | --- | --- | --- | --- | --- |
+| E0 nominal | 0,3 % | 0,2 % | 0,05 % | 0,06 % | 0,05 % |
+| E1 glatt (μ 0,15–0,3) | 44 % | 55 % | 39 % | 47 % | **9,6 %** |
+| E2 Stöße 1,5 m/s alle 2–4 s | 7 % | 7,3 % | 2,7 % | 6,8 % | **1,7 %** |
+| E3 Latenz 30–40 ms | 0,5 % | 0,4 % | 0,2 % | | 0,07 % |
+| E4 Last +4–6 kg | 0,2 % | 0,5 % | 0,1 % | | 0,04 % |
+| E5 Motor 70–80 % | 0,4 % | 0,7 % | 0,15 % | | 0,09 % |
+| E6 kombiniert | 21 % | 23 % | 10 % | 14 % | **1,5 %** |
+
+A11 (Test 24.11., Jobs 9441100–06) senkt die Stürze auf glattem Boden von 39 % (A8) auf 9,6 % und kombiniert von 10 % auf 1,5 %. Dafür folgt er den Befehlen etwas ungenauer (Dreh-Fehler 1,0–1,2 statt 0,85, Geschw.-Fehler 0,32–0,35 statt 0,30).
 
 A5 hält deutlich mehr aus als trainiert: Latenz bis 40 ms, +6 kg, 70 % Motorstärke. **Einzige klare Schwäche: Reibung unter 0,3.** In MuJoCo stürzt A5 in keinem Szenario (Reibung 0,3, +5 kg, Latenz 30/40 ms, Stöße 1,0/1,5 m/s, kombiniert).
 
@@ -157,7 +160,7 @@ A5 hält deutlich mehr aus als trainiert: Latenz bis 40 ms, +6 kg, 70 % Motorst�
 | **A8** | A5 | unebener Boden (Rauheit ≤ 6 cm, Rampen ≤ 0,3 rad, Kanten ≤ 5 cm) | 0,6 %, Stufe 4,2, Dreh-Fehler 0,91; MuJoCo-Treppe 5 cm ganz überquert | **in jedem Testszenario robuster als A5** |
 | A9 | A5 | glatter Boden: μ 0,15–1,25 | 0,67 %, Dreh-Fehler 0,86; E1 47 % | **Ziel verfehlt:** μ < 0,3 kommt bei Gleichverteilung nur in ~13 % der Fälle vor |
 | A10 | A8 | A8 + blinde Treppen-Mischung | **21 %** Stürze, Dreh-Fehler 2,25; MuJoCo-Treppe 5 cm: Sturz | gescheitert (wie T4). Blind sind > ~10 cm nicht sinnvoll lernbar |
-| A11 | A8 | A8 + μ 0,1–0,9 | 1,45 %, Dreh-Fehler 1,05; MuJoCo kein Sturz, Drehen 0,72 | Robustheitstest E0–E6 läuft (Stand 24.11.) |
+| **A11** | A8 | A8 + μ 0,1–0,9 | 1,45 %, Dreh-Fehler 1,05; MuJoCo kein Sturz, vor 1,0 → 1,08, Drehen 0,72 | **in jedem Testszenario robuster als A8, neuer Hauptkandidat** (Robustheitstest siehe oben) |
 
 **Zu A7/A7b:** Die Spiegelfunktion wurde geprüft und ist formal korrekt: Gelenk-Permutation und Vorzeichen, Drehrate (−x, y, −z), Befehl (vx, −vy, −ωz), Historien-Aufbau. Die wahrscheinliche Ursache ist der `gait`-Reward. Er hängt an einer festen Uhr (linker Fuß zuerst), die die Policy nicht beobachtet und die beim Spiegeln nicht mitgespiegelt wird. Die gespiegelten Daten widersprechen damit dem Reward. Für CD1 wird die Symmetrie nicht weiter verfolgt.
 
@@ -198,20 +201,20 @@ Ergebnisse folgen.
 
 ---
 
-## Stand der Empfehlung (24.11.)
+## Stand der Empfehlung (01.12., Auswertung A11 vom 24.11.)
 
-1. **Realtest-Hauptkandidat: A8.** In allen Robustheitsszenarien am besten, dreht ausreichend (MuJoCo 0,73 rad/s bei 0,8 befohlen), überquert 5-cm-Stufen.
-2. **Vergleich/Rückfall: A5** (bzw. A5s2, dreht in MuJoCo genauer).
-3. **Nicht auf glattem Boden testen** (μ < 0,3: poliert, nass). Teppich oder Gummimatte verwenden.
-4. **Treppen über 5 cm nur mit Wahrnehmung** (Lehrer/Schüler, CD2). Keine weiteren blinden Treppenläufe.
+Es gibt zwei Referenzen (Maßstab), je nach Aufgabe. Übersicht als Explosionsansicht: Notion-Seite „Referenz-Policies (Maßstab)“ im Teamspace RobotChallenge.
+
+1. **Realtest-Hauptkandidat (blind): A11** = A8 + Reibung 0,1–0,9. In jedem Robustheitsszenario besser als A8, auf glattem Boden 4-mal, kombiniert fast 7-mal weniger Stürze. Dreht in MuJoCo ausreichend (0,72 rad/s bei 0,8 befohlen). Deploy-Paket `claas/deploy/A11_glatt/`.
+2. **Reihenfolge im Realtest: A11 → A8 → A5** (A5 bzw. A5s2 als Rückfall).
+3. Glatter Boden (μ < 0,3) bleibt die schwächste Stelle (A11: 9,6 % Stürze). Für den ersten Test trotzdem Teppich oder Gummimatte verwenden.
+4. **Treppen über 5 cm nur mit Wahrnehmung. Referenz dafür ist L3** (Lehrer mit EDS-Höhenkarte, 0,94 % Stürze bei Geländestufe 4,45). Die Kamera-Läufe H2–H7 starten von L3. L4 (L3 + Vorankommen) läuft, Ergebnis steht noch aus.
 5. Nicht verwenden: A7/A7b/A7c (Drehen), T4 und A10 (Sturzrate), A9 (Ziel verfehlt).
 
 ## Offene Punkte
 
 - Geplante Experimente zur Fußplatzierung auf Treppen (CD2): siehe [IDEEN_FUSSPLATZIERUNG.md](IDEEN_FUSSPLATZIERUNG.md).
-
-- Robustheitstest A11 auswerten. Wenn E1 deutlich unter 39 % liegt, A11 als Kandidat für glatten Boden aufnehmen.
 - ONNX-gegen-TorchScript-Vergleich der Deploy-Pakete (im Container fehlt `onnxruntime`).
-- Mehr Seeds für A8 (bisher nur einer).
+- Mehr Seeds für A11 und A8 (bisher je nur einer).
 - Gleichverteilung der Reibung ersetzen, z. B. 30 % der Roboter fest auf μ < 0,3, statt nur den Bereich zu erweitern (Lehre aus A9).
 - Raster der Höhenkarte (L3/EDS) mit dem Betreuer abgleichen.
