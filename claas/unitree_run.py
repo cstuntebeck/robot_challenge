@@ -19,6 +19,7 @@ ROOT = os.environ["UNITREE_RL_LAB"]  # hochgeladene Kopie, siehe scripts/vendor_
 CFG = "cpr.unitree_g1_perceptive"
 MS = "cpr.claas_milestone"
 HM = "claas.heightmap.hm_policy_cfg"
+PC = "claas.critic_privilegiert.priv_critic_cfg"
 AGENT = "unitree_rl_lab.tasks.locomotion.agents.rsl_rl_ppo_cfg:BasePPORunnerCfg"
 
 TASKS = {
@@ -101,6 +102,11 @@ TASKS = {
     "Unitree-G1-Claas-23-HmEval-CamIdeal": (f"{HM}:HmEvalCamIdealCfg", f"{HM}:HmEvalCamIdealCfg"),
     "Unitree-G1-Claas-23-HmEval-CamReal": (f"{HM}:HmEvalCamRealCfg", f"{HM}:HmEvalCamRealCfg"),
     "Unitree-G1-Claas-23-HmCamReal-Play-StairsMid": (f"{HM}:HmCamRealPlayStairsMidCfg", f"{HM}:HmCamRealPlayStairsMidCfg"),
+    # --- P1 Critic mit privilegierten Infos (01.12., claas/critic_privilegiert/): L3 + Reibung, Masse, Fuss-Kontaktkraefte im Critic ---
+    "Unitree-G1-Claas-23-CriticPriv": (f"{PC}:CriticPrivEnvCfg", f"{PC}:CriticPrivPlayStairsMidCfg"),
+    "Unitree-G1-Claas-23-CriticPriv-Play-StairsEasy": (f"{PC}:CriticPrivPlayStairsEasyCfg", f"{PC}:CriticPrivPlayStairsEasyCfg"),
+    "Unitree-G1-Claas-23-CriticPriv-Play-StairsMid": (f"{PC}:CriticPrivPlayStairsMidCfg", f"{PC}:CriticPrivPlayStairsMidCfg"),
+    "Unitree-G1-Claas-23-CriticPriv-Play-FlatPush": (f"{PC}:CriticPrivPlayFlatPushCfg", f"{PC}:CriticPrivPlayFlatPushCfg"),
     # Video-Szenarien 29 DoF (jeder Checkpoint aus B1/B2/B3/C passt in jede davon)
     "Unitree-G1-Claas-MS-Play-StairsEasy": (f"{MS}:MsPlayStairsEasyCfg", f"{MS}:MsPlayStairsEasyCfg"),
     "Unitree-G1-Claas-MS-Play-StairsMid": (f"{MS}:MsPlayStairsMidCfg", f"{MS}:MsPlayStairsMidCfg"),

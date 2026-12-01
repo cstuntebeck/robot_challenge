@@ -214,6 +214,15 @@ Ergebnisse folgen.
   - Videos (Treppe mittel): `runs/videos/hm_H2_9590218_StairsMid.mp4`, `runs/videos/hm_H6_9595958_StairsMid.mp4`.
 - **Sim-to-Sim:** `claas/heightmap/hm_sim2sim.py` (MuJoCo, Kamera-Strahlen per `mj_multiRay`), Reihe `s2s_hm.sh` für H6. Ergebnis folgt.
 
+### P1: Critic mit privilegierten Infos (01.12., Claas)
+
+- **Frage:** Lernt der Lehrer besser, wenn der Critic zusätzlich Reibung, Masse und Fuß-Kontaktkräfte sieht (Vorlesung RL_v2, Folie 12)?
+- **Änderung (eine Variable):** nur die Critic-Beobachtung von L3 wächst um 9 Werte: Haftreibung je Fuß, Zusatzmasse, Kontaktkraft je Fuß (x, y, z). Policy, Rewards, Gelände und DR wie L3. Code: [`claas/critic_privilegiert/`](../claas/critic_privilegiert/README.md).
+- **Start:** L3 (`model_19995.pt`). Actor wird 1:1 geladen. Die neuen Critic-Eingänge werden mit Gewicht 0 angehängt, der Critic startet also mit der L3-Wertfunktion.
+- **Lauf:** Smoke-Test, dann 4000 Iterationen, dann Videos (Kette `claas/critic_privilegiert/kette_critic_priv.sh`).
+- **Ergebnis:** läuft.
+- **Kennzahlen zum Vergleich mit L3:** Sturzrate, Geschw.-Fehler, Dreh-Fehler, Geländestufe.
+
 ---
 
 ## Stand der Empfehlung (01.12., Auswertung A11 vom 24.11.)
