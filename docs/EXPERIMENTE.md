@@ -7,7 +7,7 @@ Dieses Dokument ist das Laborbuch in verdichteter Form. Zu jedem Lauf steht:
 - der **Start** (ab null oder ab welchem Checkpoint)
 - das **Ergebnis** und die **Schlussfolgerung**
 
-Die vollständigen Einträge mit Job-IDs, Logs und Videos stehen in der Notion-Datenbank „Experimente“ (Teamspace RobotChallenge). Die Parameter selbst stehen in [PARAMETER.md](PARAMETER.md).
+Die vollständigen Einträge mit Job-IDs, Logs und Videos stehen in der Notion-Datenbank „Experimente“ (Teamspace RobotChallenge). Die Parameter selbst stehen in [PARAMETER.md](PARAMETER.md). Welche Reward-Gewichte in welchem Lauf aktiv waren, steht in [REWARD_DESIGN.md](REWARD_DESIGN.md).
 
 ## Methodik und Kennzahlen
 
@@ -213,6 +213,7 @@ Es gibt zwei Referenzen (Maßstab), je nach Aufgabe. Übersicht als Explosionsan
 
 ## Offene Punkte
 
+- Geplante Experimente zur Fußplatzierung auf Treppen (CD2): siehe [IDEEN_FUSSPLATZIERUNG.md](IDEEN_FUSSPLATZIERUNG.md).
 - ONNX-gegen-TorchScript-Vergleich der Deploy-Pakete (im Container fehlt `onnxruntime`).
 - Mehr Seeds für A11 und A8 (bisher je nur einer).
 - Gleichverteilung der Reibung ersetzen, z. B. 30 % der Roboter fest auf μ < 0,3, statt nur den Bereich zu erweitern (Lehre aus A9).
