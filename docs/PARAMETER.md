@@ -88,6 +88,8 @@ Der Critic sieht die exakte Karte.
 
 Basis: Unitrees `RewardsCfg`. Die Gewichte gelten pro Sekunde; Isaac Lab multipliziert sie intern mit dt.
 
+Die vollständige Aufschlüsselung für **jeden** Lauf steht in [REWARD_DESIGN.md](REWARD_DESIGN.md) (und in Notion, Seite „Reward-Design je Lauf“).
+
 | Term | Funktion | Basis | A2 | A5 (Kandidat) | A6 |
 | --- | --- | --- | --- | --- | --- |
 | `track_lin_vel_xy` | exp(−‖v_xy − v_cmd‖²/0,25) im Gier-System | 1,0 | **2,0** | 2,0 | 2,0 |

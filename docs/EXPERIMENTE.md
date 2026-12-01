@@ -7,7 +7,7 @@ Dieses Dokument ist das Laborbuch in verdichteter Form. Zu jedem Lauf steht:
 - der **Start** (ab null oder ab welchem Checkpoint)
 - das **Ergebnis** und die **Schlussfolgerung**
 
-Die vollständigen Einträge mit Job-IDs, Logs und Videos stehen in der Notion-Datenbank „Experimente“ (Teamspace RobotChallenge). Die Parameter selbst stehen in [PARAMETER.md](PARAMETER.md).
+Die vollständigen Einträge mit Job-IDs, Logs und Videos stehen in der Notion-Datenbank „Experimente“ (Teamspace RobotChallenge). Die Parameter selbst stehen in [PARAMETER.md](PARAMETER.md). Welche Reward-Gewichte in welchem Lauf aktiv waren, steht in [REWARD_DESIGN.md](REWARD_DESIGN.md).
 
 ## Methodik und Kennzahlen
 
