@@ -17,6 +17,7 @@ downloads/
 *.usd
 *.usda
 *.zip
+*.venv
 
 # Python
 __pycache__/
