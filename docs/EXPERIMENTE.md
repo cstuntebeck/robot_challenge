@@ -178,6 +178,19 @@ Das Vorgehen folgt der Vorlesung RL_v2: Policy (Höhenkarte + Propriozeption →
 
 Ergebnisse folgen.
 
+### Kamera-Höhenkarte H0–H5 (01.12., Claas)
+
+- **Frage:** Wie gut ist eine Höhenkarte aus der D435 vor der Brust (Vorgabe: eine Kamera) im Vergleich zum perfekten Raster von oben, und wo fehlen Daten?
+- **Änderung:** neues Modul [`claas/heightmap/`](../claas/heightmap/README.md). Die Kamera wird als Strahlen eines RayCasters simuliert (keine RT-Kerne nötig). Dazu ein Fehlermodell (Rauschen ∝ z², fliegende Pixel, Ausfälle, Eigenverdeckung, Montage- und Lagefehler, Latenz, Odometrie-Drift) und ein Raster im Format von Katyas `k8_local_map` (2 cm, 71 × 21).
+- **Start:** keine Policy-Änderung. Test mit Lehrer L1 (`model_9998.pt`) auf Treppen.
+- **Ergebnis Selbsttest (CPU, synthetische Treppe):** ideal RMSE 1,8 cm (nur Stufenkanten), realistisch RMSE 3,4 cm bei 77 % Abdeckung. Den Bereich hinter `torso_link` sieht die Kamera nicht (nur über Persistenz).
+- **Läufe** (Start L3, nur die Höhenkarte der Policy wird getauscht, Critic exakt; Kette `claas/heightmap/kette_hm.sh`):
+  - H0: Isaac-Test der Karte (16 Roboter, Lehrer L1 auf Treppen)
+  - H1: Eval ohne Update, L3 mit Karte exakt / EDS-artig / Kamera ideal / Kamera realistisch
+  - H2: Training mit Kamera realistisch · H3: Kamera ideal · H4: doppelte Fehler · H5: H2 mit Seed 2
+- **Ergebnis Isaac:** steht aus.
+- **Offen:** STL der Halterung (Höhe der Kameras, Vorzeichen des Imager-Versatzes).
+
 ---
 
 ## Stand der Empfehlung (24.11.)
