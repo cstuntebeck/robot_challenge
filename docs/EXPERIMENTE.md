@@ -188,8 +188,13 @@ Ergebnisse folgen.
   - H0: Isaac-Test der Karte (16 Roboter, Lehrer L1 auf Treppen)
   - H1: Eval ohne Update, L3 mit Karte exakt / EDS-artig / Kamera ideal / Kamera realistisch
   - H2: Training mit Kamera realistisch · H3: Kamera ideal · H4: doppelte Fehler · H5: H2 mit Seed 2
-- **Ergebnis Isaac:** steht aus.
-- **Offen:** STL der Halterung (Höhe der Kameras, Vorzeichen des Imager-Versatzes).
+- **Ergebnis H0 (Isaac, Job 9590212):** Karte funktioniert. Ideal RMSE 0,9 cm, realistisch 3,2 cm, Bias < 1 mm, 0–1 m vor dem Rumpf 96–100 % gefüllt. 3 % der Pixel von Beinen/Armen verdeckt.
+- **Ergebnis H1 (150 It. × 4096, keine Updates):** exakt 98,5 % time_out, EDS-artig 98,3 %, **Kamera ideal 0 %, Kamera realistisch 0 %** (Sturz nach 12–20 Schritten).
+  - Ursache: Lücken der Kamera-Karte wurden mit −1 gefüllt. Für L3 heißt das „Boden 0,5 m über der Brust“. Direkt nach dem Reset ist die Karte leer, also sieht L3 überall eine Wand.
+  - Folgen: H3 (Kamera ideal) ist daran kollabiert (Episoden 4 Schritte, abgebrochen). H2, H4, H5 haben sich nach einigen hundert Iterationen erholt (99 % time_out, Geländestufe 4,6–5,9), laufen aber noch mit alter Lage und altem Füllwert.
+  - Fix: Lücken = Boden unter dem tieferen Fuß (Kinematik), Karte beim Reset sofort verwerfen.
+- **STL der Halterung (01.12. abends):** Neigung 62,44° bestätigt. Tiefen-Ursprung auf der Mittellinie (y = 0) und **6,6 cm höher** als angenommen: (0,141, 0, 0,226) m im `torso_link`-Rahmen. Annahme: STL im Rahmen von `torso_link.STL`, daher +10 mm gegenüber unserem rev-1.0-Modell.
+- **Kette 2** (`kette_hm2.sh`, STL-Lage + neuer Füllwert): H0b Test, H1b Eval Kamera ideal/realistisch, H6 = H2 neu, H7 = H3 neu, Video VH6.
 
 ---
 

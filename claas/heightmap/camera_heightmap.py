@@ -98,13 +98,21 @@ class MountParams:
     """Lage der beiden D435 am Montage-Glied. Alle Laengen in m, Winkel in Grad."""
 
     link: str = "torso_link"
-    front_x: float = 0.084          # Brust-Vorderkante, gemessen am 23-DoF-Torso-Mesh
-    z_lower: float = 0.156          # optisches Zentrum untere Kamera ueber dem Glied. TODO(STL)
+    # Gemessen an der STL der Halterung (halterung_d435.stl, 01.12.): Tiefen-Ursprung beider
+    # Kameras im torso_link-Rahmen [m]. None = alte Rechnung aus front_x/z_lower (sensor_view.py).
+    # Die STL passt an torso_link.STL (Rumpf-Ursprung 54 mm ueber dem Becken); unser Modell
+    # g1_23dof_rev_1_0 hat den Rumpf-Ursprung 44 mm ueber dem Becken -> z der STL + 10 mm.
+    stl_origin: dict | None = field(default_factory=lambda: {"unten": (0.1413, 0.0, 0.2260),
+                                                             "oben": (0.1413, 0.0, 0.2813)})
+    stl_front: dict | None = field(default_factory=lambda: {"unten": (0.1432, -0.0175, 0.2223),
+                                                            "oben": (0.1454, -0.0175, 0.2806)})
+    front_x: float = 0.084          # Brust-Vorderkante, gemessen am 23-DoF-Torso-Mesh (nur ohne STL)
+    z_lower: float = 0.156          # optisches Zentrum untere Kamera ueber dem Glied (nur ohne STL)
     clearance: float = 0.02         # Luft Koerper -> Platte (sensor_view.py)
     plate: float = 0.005            # Plattenstaerke (sensor_view.py)
     gap: float = 0.010              # Luft zwischen den Gehaeusen (sensor_view.py)
     upper_extra_z: float = 0.005    # Druckversion: obere Kamera 5 mm hoeher (KAMERA_D435.md)
-    imager_y: float = 0.0175        # Tiefen-Ursprung im linken Imager. TODO(STL): Vorzeichen
+    imager_y: float = 0.0175        # Tiefen-Ursprung im linken Imager, 17,5 mm links (+y) der Gehaeusemitte
     origin_behind_glass: float = 0.0042   # Intel-Datenblatt D435, depth start point
     hfov_deg: float = 87.0
     vfov_deg: float = 55.12         # wie sensor_view.py (320 x 176 Pixel, quadratisch)
@@ -207,9 +215,11 @@ def camera_layout(m: MountParams) -> dict:
         front = (shift, 0.0, z)
         # Tiefen-Ursprung: hinter der Scheibe entlang der optischen Achse, seitlich im linken Imager
         origin = (shift - m.origin_behind_glass * math.cos(p), m.imager_y, z + m.origin_behind_glass * math.sin(p))
+        if m.stl_origin:                 # Lage aus der STL (Neigungen stimmen mit der Rechnung ueberein)
+            front, origin = tuple(m.stl_front[name]), tuple(m.stl_origin[name])
         out[name] = {"pitch_deg": pitch, "front": front, "origin": origin}
     out["abstand_optische_zentren_mm"] = round(1000 * (dz + m.upper_extra_z), 1)
-    out["abstand_front_zu_koerper_mm"] = round(1000 * (shift - m.front_x), 1)
+    out["abstand_front_zu_koerper_mm"] = None if m.stl_origin else round(1000 * (shift - m.front_x), 1)
     return out
 
 
@@ -682,6 +692,17 @@ def _update_camera_map(env, name, force):
     step = int(env.common_step_counter)
     ep_len = env.episode_length_buf.clone()
     if st["step"] is not None and not force and step - st["step"] < hm.mp.period_steps and st["out"] is not None:
+        # Zwischen zwei Bildern zurueckgesetzte Roboter: alte Karte gehoert zur alten Episode
+        # (anderer Ort) -> sofort verwerfen, bis zum naechsten Bild gilt die Karte als leer.
+        expected = st["ep_len"] + (step - st["step"])
+        reset = (ep_len != expected).nonzero().flatten()
+        if reset.numel():
+            hm.reset(reset)
+            pts, valid = st["out"]
+            valid = valid.clone()
+            valid[reset] = False
+            st["out"] = (pts, valid)
+            st["ep_len"][reset] = ep_len[reset] - (step - st["step"])
         return st
     # Reset seit der letzten Aktualisierung? Dann waere ep_len kleiner als erwartet.
     if st["step"] is not None:
@@ -717,14 +738,31 @@ def read_camera_map(env, name: str = "hm_cam"):
     return st["out"]
 
 
-def camera_height_scan(env, name: str = "hm_cam", offset: float = 0.5, fill: float = -1.0):
-    """Beobachtungsterm wie mdp.height_scan: Glied-Hoehe - Boden - offset, Luecken = fill."""
+FOOT_SOLE = 0.035      # ankle_roll_link -> Sohle (Kollisionskugeln z = -0,03, r = 5 mm, g1_23dof_rev_1_0.urdf)
+
+
+def camera_height_scan(env, name: str = "hm_cam", offset: float = 0.5, fill: float | None = None):
+    """Beobachtungsterm wie mdp.height_scan: Glied-Hoehe - Boden - offset.
+
+    Luecken (nicht gesehen, nach Reset noch leer): Boden unter dem tieferen Fuss aus der
+    Kinematik (geht auch am echten Roboter). Der fruehere Fuellwert -1 bedeutet fuer eine
+    L3-Policy "Wand 0,5 m ueber der Brust" und liess sie in 0,3 s stuerzen (H1, 01.12.).
+    fill=Zahl erzwingt den alten Festwert.
+    """
     st = update_camera_map(env, name)
     pts, valid = st["out"]
     rob = env.scene["robot"]
     z = rob.data.body_pos_w[:, st["link_id"], 2].unsqueeze(1)
     h = z - pts[..., 2] - offset
-    return torch.where(valid, h, torch.full_like(h, fill)).nan_to_num(fill).clamp(-1.0, 1.0)
+    if fill is None:
+        if "feet_ids" not in st:
+            st["feet_ids"] = rob.find_bodies(".*_ankle_roll_link")[0]
+        ground = rob.data.body_pos_w[:, st["feet_ids"], 2].min(dim=1, keepdim=True).values - FOOT_SOLE
+        gap = (z - ground - offset).expand_as(h)
+    else:
+        gap = torch.full_like(h, fill)
+    ok = valid & torch.isfinite(h)
+    return torch.where(ok, h, gap).clamp(-1.0, 1.0)
 
 
 def map_error_stats(est, est_valid, truth, region_x=None, edge_bins=None):

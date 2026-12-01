@@ -7,7 +7,10 @@
 set -eu
 BASE=/bigwork/nhkbrc2a/isaac
 cd $BASE
-G="-p gpu --exclude=gpu-20-n[005-008]"          # H200/A100, keine RT-Kerne noetig
+# Mehrere Partitionen: Slurm nimmt die, die zuerst frei ist (Hinweis Claas 01.12.: imes, tnt und
+# weitere GPUs duerfen genutzt werden; tagsueber teils gesperrt, dann wartet der Job dort).
+G="-p gpu,tnt,phdgpu,imes.gpu --exclude=gpu-20-n[005-008]"   # kleine Jobs (Test, Eval, Smoke)
+GT="-p gpu,phdgpu,imes.gpu --exclude=gpu-20-n[005-008]"      # Training 4096 Roboter: ohne tnt (RTX 3090, 24 GB knapp)
 R="--reservation=imes.gpu"                      # Videos brauchen RT-Kerne (L40S)
 L3CK=${L3CK:-$BASE/runs/logs/rsl_rl/unitree_g1_claas_23_teachereds/2026-11-23_18-39-15/model_19995.pt}
 ITER=${ITER:-4000}
@@ -37,7 +40,7 @@ echo "HM_SMOKE=$S" | tee -a $J
 # H2-H5: Training ab L3
 for P in H2:HmCamReal: H3:HmCamIdeal: H4:HmCamDoppelt: H5:HmCamReal:--seed=2; do
   N=${P%%:*}; REST=${P#*:}; TK=${REST%%:*}; EX=${REST#*:}
-  X=$(sbatch --parsable $G --dependency=afterok:$S -J hm_${N} --time=08:00:00 \
+  X=$(sbatch --parsable $GT --dependency=afterok:$S -J hm_${N} --time=08:00:00 \
       --export="ALL,TASK=$T-$TK,INIT_CKPT=$L3CK,MAX_ITER=$ITER,VIDEO=0,EXTRA_ARGS=${EX/=/ }" claas/ms_train.sh)
   echo "${N}=$X" | tee -a $J
   [ "$N" = "H2" ] && H2=$X
