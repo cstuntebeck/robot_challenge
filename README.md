@@ -74,7 +74,7 @@ claas/                      Ausführung
   eds/                        Höhenkarten-Schätzung (CD2)
   heightmap/                  Höhenkarte aus der D435 vor der Brust, mit realistischen Fehlern (CD2/CD3)
 scripts/                    Container-Wrapper, Basis-Submit-Skripte
-docs/                       EXPERIMENTE.md (Laborbuch), PARAMETER.md (MDP + PPO)
+docs/                       EXPERIMENTE.md (Laborbuch), PARAMETER.md (MDP + PPO), IDEEN_FUSSPLATZIERUNG.md (geplant)
 ```
 
 Nicht im Repository:

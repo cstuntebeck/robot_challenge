@@ -208,6 +208,8 @@ Ergebnisse folgen.
 
 ## Offene Punkte
 
+- Geplante Experimente zur Fußplatzierung auf Treppen (CD2): siehe [IDEEN_FUSSPLATZIERUNG.md](IDEEN_FUSSPLATZIERUNG.md).
+
 - Robustheitstest A11 auswerten. Wenn E1 deutlich unter 39 % liegt, A11 als Kandidat für glatten Boden aufnehmen.
 - ONNX-gegen-TorchScript-Vergleich der Deploy-Pakete (im Container fehlt `onnxruntime`).
 - Mehr Seeds für A8 (bisher nur einer).
