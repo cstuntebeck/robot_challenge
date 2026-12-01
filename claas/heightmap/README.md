@@ -1,8 +1,8 @@
-# Kamera-Höhenkarte: zwei D435 an der Brust des G1
+# Kamera-Höhenkarte: eine D435 vor der Brust des G1
 
 Stand: 01.12.2026 · Claas · Ziel CD2/CD3
 
-Bisher sehen unsere Lehrer-Policies (L1–L3) und Katyas Fußplaner ein **perfektes Höhenraster senkrecht von oben**. Der echte Roboter hat stattdessen zwei RealSense D435 auf einer gedruckten Halterung vor der Brust. Dieser Ordner simuliert, was diese Kameras tatsächlich liefern, und macht daraus eine Höhenkarte mit realistischen Fehlern. Die Karte hat dasselbe Format wie Katyas `k8_local_map`.
+Bisher sehen unsere Lehrer-Policies (L1–L3) und Katyas Fußplaner ein **perfektes Höhenraster senkrecht von oben**. Der echte Roboter hat stattdessen **eine RealSense D435 vor der Brust** (Vorgabe). Dieser Ordner simuliert, was diese Kamera tatsächlich liefert, und macht daraus eine Höhenkarte mit realistischen Fehlern. Die Karte hat dasselbe Format wie Katyas `k8_local_map`.
 
 ## Dateien
 
@@ -16,15 +16,15 @@ Bisher sehen unsere Lehrer-Policies (L1–L3) und Katyas Fußplaner ein **perfek
 ## So funktioniert es
 
 ```
-2× D435 (Strahlen, ein Strahl je Pixel)      RayCaster an torso_link, volle Lage ("base")
+D435 (Strahlen, ein Strahl je Pixel)         RayCaster an torso_link, volle Lage ("base")
         │  Treffer auf dem Gelände            läuft ohne RT-Kerne, 4096 Roboter möglich
         ▼
-Tiefenbild je Kamera  ── Fehlermodell ──►  Punktwolke  ──►  Raster 2 cm (wie Katya)
+Tiefenbild           ── Fehlermodell ──►  Punktwolke  ──►  Raster 2 cm (wie Katya)
                          (siehe unten)                       Mittelwert je Zelle,
                                                              Lücken bis 0,6 s aus älteren Bildern
 ```
 
-- **Ein Sensor für beide Kameras:** ein Isaac-Lab-`RayCaster` mit eigenem Strahlmuster (`DualD435PatternCfg`). Standard sind 96 × 54 Strahlen je Kamera. Die echte D435 hat 848 × 480 Pixel, für ein 2-cm-Raster reicht die gröbere Auflösung aber aus (siehe Selbsttest).
+- **Kamera als Strahlen:** ein Isaac-Lab-`RayCaster` mit eigenem Strahlmuster (`DualD435PatternCfg`, ein Strahl je Pixel). Standard sind 96 × 54 Strahlen. Eine zweite Kamera (die obere der Halterung) lässt sich über `MountParams(cameras=("unten", "oben"))` zuschalten, ist aber nicht Standard. Die echte D435 hat 848 × 480 Pixel, für ein 2-cm-Raster reicht die gröbere Auflösung aber aus (siehe Selbsttest).
 - **Raster:** 2 cm, 1,4 × 0,4 m, Mitte 0,30 m vor `torso_link`, mit dem Gierwinkel ausgerichtet. Das sind 71 × 21 = 1491 Zellen in derselben Reihenfolge wie `katya/k8_local_map.py`.
 - **Takt:** 10 Hz (alle 5 Policy-Schritte), wie die Höhenkarte in der Vorlesung.
 
@@ -34,21 +34,19 @@ Die STL der Halterung liegt nicht vor; laut `KAMERA_D435.md` gibt es sie bei den
 
 | Größe | Wert | Herkunft |
 | --- | --- | --- |
-| Montage | `torso_link` (Brust), beide Kameras | KAMERA_D435.md, Druckversion nur für die Brust |
-| Neigung untere / obere Kamera | 62,44° / 9,32° nach unten | `sensor_view.layout()`: unterer Bildrand senkrecht, 2° Überlappung |
+| Montage | `torso_link` (Brust), **eine** Kamera | Vorgabe; KAMERA_D435.md: Druckversion nur für die Brust |
+| Neigung | 62,44° nach unten | untere Kamera der Halterung: unterer Bildrand zeigt senkrecht nach unten (`sensor_view.layout()`) |
 | Sichtfeld, Tiefenbereich | 87° × 55,1°, 0,3–3,0 m | KAMERA_D435.md |
 | Brust-Vorderkante | 0,084 m vor `torso_link` | **gemessen** am Unitree-Mesh `torso_link_23dof_rev_1_0.STL` (Ersatzwert in sensor_view.py war 0,15 m) |
 | Kamerafront vor dem Körper | 51,7 mm (2 cm Luft + 5 mm Platte + Gehäuse) | sensor_view.py |
-| Höhe untere Kamera | 0,156 m über `torso_link` | wie `claas/eds/eds_collect.py`, **TODO STL** |
-| obere Kamera | 50,3 mm + 5 mm höher als die untere | sensor_view.py + Druckversion |
+| Kamerahöhe | 0,156 m über `torso_link` | wie `claas/eds/eds_collect.py`, **TODO STL** |
 | Tiefen-Ursprung | linker Bildsensor: 17,5 mm seitlich (+y), 4,2 mm hinter der Scheibe | KAMERA_D435.md, Intel-Datenblatt. **TODO**: Vorzeichen prüfen |
 
 Ergebnis im `torso_link`-Rahmen (x vor, y links, z oben):
 
-| Kamera | Neigung | Tiefen-Ursprung [m] |
+| | Neigung | Tiefen-Ursprung [m] |
 | --- | --- | --- |
-| unten | 62,44° | (0,134, 0,018, 0,160) |
-| oben | 9,32° | (0,132, 0,018, 0,212) |
+| D435 | 62,44° | (0,134, 0,018, 0,160) |
 
 ## Fehlermodell
 
@@ -57,12 +55,12 @@ Alle Werte stehen in `ErrorParams` und werden je Roboter und Episode neu gezogen
 | Fehler | Standard | Warum |
 | --- | --- | --- |
 | Messbereich | 0,3–3,0 m Tiefe | D435 |
-| Eigenverdeckung | Kapseln um Beine, Füße, Arme, Hände | Knie und Hände stehen im Bild der unteren Kamera |
+| Eigenverdeckung | Kapseln um Beine, Füße, Arme, Hände | Knie und Hände stehen im Bild |
 | fliegende Pixel | 50 % der Pixel an Tiefensprüngen | Stereo mischt Vorder- und Hintergrund an Treppenkanten |
 | Tiefenrauschen | σ = 2 mm + k·z², k = 0,002–0,008 1/m | Stereo-Gesetz: Fehler wächst mit z² |
 | Skalenfehler | 1 % | Kalibrierung |
 | Ausfälle | 0–5 % der Pixel | Reflexe, wenig Textur |
-| Montagefehler | 1 cm, 1° je Kamera | Druck und Montage |
+| Montagefehler | 1 cm, 1° | Druck und Montage |
 | Lagerauschen | 0,3° Roll/Nick je Bild | IMU |
 | Latenz | 1 Bild (0,1 s) | Verarbeitung |
 | Odometrie-Drift | 2 cm/√s in x, y; 1°/√s im Gierwinkel | alte Zellen verrutschen gegen den Roboter |
@@ -111,22 +109,22 @@ Das Log steht in `logs/slurm_claas_hm_<jobid>.out`.
 
 ## Ergebnisse
 
-**Selbsttest (CPU, synthetische Treppe 15 cm, Roboter geht mit 0,6 m/s, ohne Beine):**
+**Selbsttest (CPU, eine D435, synthetische Treppe 15 cm, Roboter geht mit 0,6 m/s, ohne Beine), Mittel über 3 s:**
 
 | | Abdeckung | Bias | RMSE | MAE | Ausreißer > 5 cm |
 | --- | --- | --- | --- | --- | --- |
-| ideal | 87 % | −0,1 cm | 1,8 cm | 0,4 cm | 4,5 % |
-| realistisch | 91 % | +0,9 cm | 3,7 cm | 2,7 cm | 8,0 % |
+| ideal | 77 % | −0,1 cm | 1,9 cm | 0,4 cm | 5,0 % |
+| realistisch | 77 % | +0,5 cm | 3,4 cm | 2,6 cm | 6,1 % |
 
 - Die ideale Kamera trifft die Höhe bis auf die Zellen an den Stufenkanten exakt. Dort mittelt eine 2-cm-Zelle über die Kante; daher kommen die Ausreißer.
 - Von 0 bis 1 m vor `torso_link` ist das Raster voll abgedeckt. Den Bereich 0,2–0,4 m hinter dem Glied sehen die Kameras nicht; er wird nur durch die Persistenz teilweise gefüllt (10 bzw. 30 %).
-- Die obere Kamera trägt im Raster bis 1 m kaum bei. Bei 9° Neigung trifft ihr unterster Strahl den ebenen Boden erst ~1,3 m vor dem Roboter. Auf Treppen aufwärts sieht sie die Stufen früher.
+- Eine zweite, flacher geneigte Kamera würde im Raster bis 1 m kaum beitragen: Bei 9° Neigung trifft ihr unterster Strahl den ebenen Boden erst ~1,3 m vor dem Roboter.
 
 **Isaac-Test:** steht noch aus.
 
 ## Offene Punkte
 
-1. STL der Halterung bei den Betreuern anfragen. Damit `z_lower`, die 5 mm und das Vorzeichen von `imager_y` prüfen.
+1. STL der Halterung bei den Betreuern anfragen. Damit `z_lower` (Kamerahöhe), die Neigung und das Vorzeichen von `imager_y` prüfen.
 2. Isaac-Test laufen lassen, Ergebnis hier und in Notion eintragen.
 3. An Katya übergeben: in einer Kopie der k8-Dateien `read_local_map` durch `read_camera_map` ersetzen.
 4. Für die Policy (CD2): das 165er-EDS-Raster aus dieser Karte ableiten oder die Karte direkt als Beobachtung nutzen.

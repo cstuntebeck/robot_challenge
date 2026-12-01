@@ -10,7 +10,7 @@
 #SBATCH --time=00:45:00
 #SBATCH --output=/bigwork/nhkbrc2a/isaac/logs/slurm_claas_hm_%j.out
 # Kamera-Hoehenkarte testen (Claas, 01.12.2026): Lehrer L1 laeuft Treppen, die Karte aus den
-# beiden D435 an der Brust wird gegen die exakte Hoehe von oben verglichen.
+# D435 vor der Brust wird gegen die exakte Hoehe von oben verglichen.
 # Keine RT-Kerne noetig (RayCaster statt Kamera-Rendering), daher normale GPU-Partition
 # (V100-Knoten ausgeschlossen, laufen nicht mit dem Container).
 #

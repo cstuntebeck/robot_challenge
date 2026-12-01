@@ -18,6 +18,7 @@ import gymnasium as gym
 ROOT = os.environ["UNITREE_RL_LAB"]  # hochgeladene Kopie, siehe scripts/vendor_unitree.sh
 CFG = "cpr.unitree_g1_perceptive"
 MS = "cpr.claas_milestone"
+HM = "claas.heightmap.hm_policy_cfg"
 AGENT = "unitree_rl_lab.tasks.locomotion.agents.rsl_rl_ppo_cfg:BasePPORunnerCfg"
 
 TASKS = {
@@ -91,6 +92,15 @@ TASKS = {
     "Unitree-G1-Claas-23-Eval-E5_motor": ("cpr.claas_g1_23dof:G23Eval_E5_motor", "cpr.claas_g1_23dof:G23PlayTurnCfg"),
     "Unitree-G1-Claas-23-Eval-E6_kombi": ("cpr.claas_g1_23dof:G23Eval_E6_kombi", "cpr.claas_g1_23dof:G23PlayTurnCfg"),
     "Unitree-G1-Claas-23-Play-FlatPush": ("cpr.claas_g1_23dof:G23PlayFlatPushCfg", "cpr.claas_g1_23dof:G23PlayFlatPushCfg"),
+    # --- Kamera-Hoehenkarte (01.12., claas/heightmap/hm_policy_cfg.py): L3 mit Karte aus der D435 vor der Brust ---
+    "Unitree-G1-Claas-23-HmCamReal": (f"{HM}:HmCamRealEnvCfg", f"{HM}:HmCamRealPlayStairsMidCfg"),
+    "Unitree-G1-Claas-23-HmCamIdeal": (f"{HM}:HmCamIdealEnvCfg", f"{HM}:HmCamRealPlayStairsMidCfg"),
+    "Unitree-G1-Claas-23-HmCamDoppelt": (f"{HM}:HmCamDoppeltEnvCfg", f"{HM}:HmCamRealPlayStairsMidCfg"),
+    "Unitree-G1-Claas-23-HmEval-Exakt": (f"{HM}:HmEvalExaktCfg", f"{HM}:HmEvalExaktCfg"),
+    "Unitree-G1-Claas-23-HmEval-Eds": (f"{HM}:HmEvalEdsCfg", f"{HM}:HmEvalEdsCfg"),
+    "Unitree-G1-Claas-23-HmEval-CamIdeal": (f"{HM}:HmEvalCamIdealCfg", f"{HM}:HmEvalCamIdealCfg"),
+    "Unitree-G1-Claas-23-HmEval-CamReal": (f"{HM}:HmEvalCamRealCfg", f"{HM}:HmEvalCamRealCfg"),
+    "Unitree-G1-Claas-23-HmCamReal-Play-StairsMid": (f"{HM}:HmCamRealPlayStairsMidCfg", f"{HM}:HmCamRealPlayStairsMidCfg"),
     # Video-Szenarien 29 DoF (jeder Checkpoint aus B1/B2/B3/C passt in jede davon)
     "Unitree-G1-Claas-MS-Play-StairsEasy": (f"{MS}:MsPlayStairsEasyCfg", f"{MS}:MsPlayStairsEasyCfg"),
     "Unitree-G1-Claas-MS-Play-StairsMid": (f"{MS}:MsPlayStairsMidCfg", f"{MS}:MsPlayStairsMidCfg"),

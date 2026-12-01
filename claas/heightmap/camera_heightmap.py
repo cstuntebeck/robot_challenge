@@ -1,4 +1,8 @@
-"""Hoehenkarte aus zwei RealSense D435 an der Brust des G1, mit realistischen Fehlern.
+"""Hoehenkarte aus der RealSense D435 an der Brust des G1, mit realistischen Fehlern.
+
+Vorgabe: EINE Kamera vor der Brust, die untere der Halterung (62,4 Grad nach unten, unterer
+Bildrand senkrecht). Die zweite (obere) Kamera laesst sich ueber MountParams.cameras
+zuschalten, ist aber nicht Standard.
 
 Claas, 01.12.2026 (CD2/CD3). Alles hier ist neu und liegt nur in claas/heightmap/.
 
@@ -107,7 +111,7 @@ class MountParams:
     overlap_deg: float = 2.0
     cam_depth: float = 0.025        # Gehaeuse 90 x 25 x 25 mm
     cam_height: float = 0.025
-    cameras: tuple = ("unten", "oben")
+    cameras: tuple = ("unten",)     # Vorgabe (Claas, 01.12.): nur EINE D435 vor der Brust. ("unten", "oben") = Halterung mit zwei
     rays_w: int = 96                # Strahlen je Kamera (Spalten). Echte D435: 848
     rays_h: int = 54                # Strahlen je Kamera (Zeilen). Echte D435: 480
 

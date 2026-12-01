@@ -1,8 +1,8 @@
 """Test der Kamera-Hoehenkarte in Isaac Lab: Lehrer L1 laeuft Treppen, die Karte wird gemessen.
 
 Claas, 01.12.2026. Laeuft ueber claas/unitree_run.py (Modus "script"), siehe
-submit_camera_heightmap.sh. Braucht KEINE RT-Kerne (kein --enable_cameras): die Kameras
-sind Strahlen eines RayCasters.
+submit_camera_heightmap.sh. Braucht KEINE RT-Kerne (kein --enable_cameras): die D435
+ist als Strahlen eines RayCasters simuliert.
 
 Je Kartenaktualisierung (10 Hz) wird verglichen:
   - Referenz "hm_truth": exakte Hoehe senkrecht von oben im selben Raster
