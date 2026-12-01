@@ -198,6 +198,21 @@ Ergebnisse folgen.
   - Fix: Lücken = Boden unter dem tieferen Fuß (Kinematik), Karte beim Reset sofort verwerfen.
 - **STL der Halterung (01.12. abends):** Neigung 62,44° bestätigt. Tiefen-Ursprung auf der Mittellinie (y = 0) und **6,6 cm höher** als angenommen: (0,141, 0, 0,226) m im `torso_link`-Rahmen. Annahme: STL im Rahmen von `torso_link.STL`, daher +10 mm gegenüber unserem rev-1.0-Modell.
 - **Kette 2** (`kette_hm2.sh`, STL-Lage + neuer Füllwert): H0b Test, H1b Eval Kamera ideal/realistisch, H6 = H2 neu, H7 = H3 neu, Video VH6.
+- **Ergebnis Kette 2:**
+
+  | Lauf | Karte der Policy | Training | time_out | Geländestufe |
+  | --- | --- | --- | --- | --- |
+  | H1 Exakt / Eds | exakt / EDS-artig | keins | 98,5 / 98,3 % | – |
+  | H1b CamIdeal / CamReal | Kamera ideal / realistisch | keins | 94,1 / 93,5 % | – |
+  | H2 / H5 | Kamera realistisch (alt) | 4000 It. | 98,2 / 98,4 % | 4,6 / 4,6 |
+  | H4 | doppelte Fehler (alt) | 4000 It. | 98,1 % | 4,8 |
+  | **H6** | Kamera realistisch, STL-Lage | 4000 It. | **99,0 %** | 4,5 |
+  | **H7** | Kamera ideal, STL-Lage | 4000 It. | **99,3 %** | 4,4 |
+
+  - H0b (Karte mit STL-Lage): ideal RMSE 0,9 cm, realistisch 3,4 cm. Kamera 1,02 m über Grund.
+  - Ohne Nachtraining kostet die Kamera L3 etwa 5 Punkte; nach 4000 Iterationen ist der Abstand weg.
+  - Videos (Treppe mittel): `runs/videos/hm_H2_9590218_StairsMid.mp4`, `runs/videos/hm_H6_9595958_StairsMid.mp4`.
+- **Sim-to-Sim:** `claas/heightmap/hm_sim2sim.py` (MuJoCo, Kamera-Strahlen per `mj_multiRay`), Reihe `s2s_hm.sh` für H6. Ergebnis folgt.
 
 ---
 
