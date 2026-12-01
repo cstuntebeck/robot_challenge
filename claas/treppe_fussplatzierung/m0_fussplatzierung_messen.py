@@ -11,6 +11,9 @@ dieses Skript zaehlt je Spalte (Richtung x Stufenhoehe x Stufentiefe):
   anstoesse_pro_m        Ereignisse mit waagerechter Fusskraft > 2 x senkrechter (und > 20 N), je Meter
   fussneigung_grad       Winkel der Sohlennormale zur Senkrechten, 0,1 s nach dem Aufsetzen
   aufsetzkraft_xG        hoechste senkrechte Fusskraft in den ersten 0,1 s / Gewichtskraft
+  randueberstand_schuh_pct  wie randueberstand, aber fuer den Umriss eines Schuhs (--schuh_*), gleiche Sohlenhoehe
+  schuh_anstoesse_pro_m  Schwungphase: Schuhspitze laege im Gelaende (Boden > Spitze + 5 mm), je Meter.
+                         Rein geometrisch; die Sim simuliert keinen Schuh.
 
 Sohlenpunkte wie Katyas K1 (Notion): x = -0,060 / 0,0375 / 0,135 m, y = -0,03 / 0 / 0,03 m,
 z = -0,035 m relativ zu ankle_roll_link. Bodenhoehen per Raycast auf das Gelaende-Mesh (wie k7_stair_rewards).
@@ -34,6 +37,11 @@ parser.add_argument("--policy", choices=("L3", "L1"), required=True)
 parser.add_argument("--out", required=True)
 parser.add_argument("--num_envs", type=int, default=96)
 parser.add_argument("--seconds", type=float, default=120.0, help="simulierte Zeit")
+# Echter G1 traegt Kinder-Turnschuhe Gr. 35 (Claas, 01.12.). Die Sim kennt keinen Schuh; hier wird nur
+# geometrisch geprueft, was ein laengerer Schuh bedeuten wuerde. SCHAETZWERTE, am echten Schuh nachmessen.
+parser.add_argument("--schuh_vorne", type=float, default=0.160, help="m vor ankle_roll_link bis Schuhspitze")
+parser.add_argument("--schuh_hinten", type=float, default=0.080, help="m hinter ankle_roll_link bis Ferse")
+parser.add_argument("--schuh_halbbreite", type=float, default=0.040, help="m")
 cli_args.add_rsl_rl_args(parser)
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
@@ -74,6 +82,9 @@ for key, task in TASKS.items():
 FUESSE = ["left_ankle_roll_link", "right_ankle_roll_link"]
 SOHLE = [(x, y, -0.035) for x in (-0.060, 0.0375, 0.135) for y in (-0.030, 0.0, 0.030)]
 SOHLENMITTE = (0.0375, 0.0, -0.035)
+SCHUH = [(x, y, -0.035) for x in (-args_cli.schuh_hinten, 0.0375, args_cli.schuh_vorne)
+         for y in (-args_cli.schuh_halbbreite, 0.0, args_cli.schuh_halbbreite)]
+SCHUHSPITZE = [(args_cli.schuh_vorne, y, -0.035) for y in (-args_cli.schuh_halbbreite, 0.0, args_cli.schuh_halbbreite)]
 OHNE_STUETZE = 0.015  # m: Boden so weit unter dem Sohlenpunkt = keine Stuetze
 KONTAKT_N = 10.0
 NACH_AUFSETZEN = 5  # Policy-Schritte = 0,1 s
@@ -105,6 +116,8 @@ def main():
     bids = rob.find_bodies(FUESSE, preserve_order=True)[0]
     cids = kontakt.find_bodies(FUESSE, preserve_order=True)[0]
     sohle = torch.tensor(SOHLE, device=dev)
+    schuh = torch.tensor(SCHUH, device=dev)
+    spitze_pts = torch.tensor(SCHUHSPITZE, device=dev)
     mitte = torch.tensor(SOHLENMITTE, device=dev)
     profil = PROFIL.to(dev)
     gewicht = float(rob.data.default_mass[0].sum()) * 9.81
@@ -126,17 +139,21 @@ def main():
         z = torch.nan_to_num(hits[:, 2], nan=-1e3, posinf=-1e3, neginf=-1e3)
         return z.reshape(shp)
 
-    def sohlenpunkte():
+    def punkte(off):
         pos = rob.data.body_link_pos_w[:, bids]  # (n,2,3)
         q = rob.data.body_link_quat_w[:, bids]  # (n,2,4)
-        pts = pos[:, :, None] + quat_apply(q[:, :, None].expand(-1, -1, 9, -1).reshape(-1, 4),
-                                           sohle.expand(n, 2, 9, 3).reshape(-1, 3)).reshape(n, 2, 9, 3)
-        m = pos + quat_apply(q.reshape(-1, 4), mitte.expand(n, 2, 3).reshape(-1, 3)).reshape(n, 2, 3)
-        return pts, m, q
+        k = off.shape[0]
+        return pos[:, :, None] + quat_apply(q[:, :, None].expand(-1, -1, k, -1).reshape(-1, 4),
+                                            off.expand(n, 2, k, 3).reshape(-1, 3)).reshape(n, 2, k, 3)
+
+    def sohlenpunkte():
+        q = rob.data.body_link_quat_w[:, bids]
+        return punkte(sohle), punkte(mitte[None])[:, :, 0], q
 
     # Zustand
     vorher_kontakt = torch.ones(n, 2, dtype=torch.bool, device=dev)
     vorher_stoss = torch.zeros(n, 2, dtype=torch.bool, device=dev)
+    vorher_schuhstoss = torch.zeros(n, 2, dtype=torch.bool, device=dev)
     seit_aufsetzen = torch.full((n, 2), -1, dtype=torch.long, device=dev)
     spitze = torch.zeros(n, 2, device=dev)
     z0 = torch.zeros(n, device=dev)
@@ -144,8 +161,9 @@ def main():
     erfolg_ep = torch.zeros(n, dtype=torch.bool, device=dev)
 
     zaehler = {k: torch.zeros(n_sp, device=dev) for k in
-               ("episoden", "stuerze", "erfolge", "strecke_m", "anstoesse")}
-    proben = {k: [] for k in ("randueberstand", "mittenabweichung", "mitte_signiert", "neigung", "aufsetzkraft")}
+               ("episoden", "stuerze", "erfolge", "strecke_m", "anstoesse", "schuh_anstoesse")}
+    proben = {k: [] for k in ("randueberstand", "randueberstand_schuh", "mittenabweichung", "mitte_signiert", "neigung",
+                                "aufsetzkraft")}
 
     def probe(name, idx, werte):
         proben[name].append(torch.stack([spalte[idx].float(), werte.float()], dim=-1).cpu())
@@ -182,6 +200,13 @@ def main():
             im_kontakt = fz > KONTAKT_N
             stoss = (fxy > 2.0 * fz.abs()) & (fxy > 20.0)
             zaehler["anstoesse"].index_add_(0, spalte, ((stoss & ~vorher_stoss).sum(1) * lauf).float())
+
+            # Schuhspitze (geometrisch) in der Schwungphase im Gelaende?
+            sp_pts = punkte(spitze_pts)  # (n,2,3,3)
+            sp_g = boden(sp_pts[..., :2])
+            schuhstoss = ((sp_g > sp_pts[..., 2] + 0.005).any(-1)) & ~im_kontakt
+            zaehler["schuh_anstoesse"].index_add_(0, spalte, ((schuhstoss & ~vorher_schuhstoss).sum(1) * lauf).float())
+            vorher_schuhstoss = schuhstoss.clone()
 
             aufsetzen = im_kontakt & ~vorher_kontakt & (ep_len > EINLAUF)[:, None] & lauf[:, None]
             pts, sm, q = sohlenpunkte()
@@ -223,6 +248,9 @@ def main():
                 g = boden(p[..., :2])
                 ohne = (g < p[..., 2] - OHNE_STUETZE).float().mean(-1)
                 probe("randueberstand", e, ohne * 100)
+                ps = punkte(schuh)[e, fu]
+                gs = boden(ps[..., :2])
+                probe("randueberstand_schuh", e, (gs < ps[..., 2] - OHNE_STUETZE).float().mean(-1) * 100)
                 nz = quat_apply(q[e, fu], torch.tensor([0.0, 0.0, 1.0], device=dev).expand(len(e), 3))[:, 2]
                 probe("neigung", e, torch.rad2deg(torch.acos(nz.clamp(-1, 1))))
                 probe("aufsetzkraft", e, spitze[e, fu] / gewicht)
@@ -250,21 +278,24 @@ def main():
         res = {"episoden": int(ep), "strecke_m": round(float(strecke), 1),
                "sturzrate_pct": round(100 * z["stuerze"][sel].sum() / ep, 2) if ep else None,
                "treppenerfolg_pct": round(100 * z["erfolge"][sel].sum() / ep, 2) if ep else None,
-               "anstoesse_pro_m": round(float(z["anstoesse"][sel].sum() / strecke), 3) if strecke else None}
+               "anstoesse_pro_m": round(float(z["anstoesse"][sel].sum() / strecke), 3) if strecke else None,
+               "schuh_anstoesse_pro_m": round(float(z["schuh_anstoesse"][sel].sum() / strecke), 3) if strecke else None}
         cols = np.nonzero(sel)[0]
-        for name, einheit in (("randueberstand", "pct"), ("mittenabweichung", "cm"), ("mitte_signiert", "cm"),
+        for name, einheit in (("randueberstand", "pct"), ("randueberstand_schuh", "pct"), ("mittenabweichung", "cm"), ("mitte_signiert", "cm"),
                               ("neigung", "grad"), ("aufsetzkraft", "xG")):
             a = pr[name]
             v = a[np.isin(a[:, 0].astype(int), cols), 1] if len(a) else np.zeros(0)
             key = {"neigung": "fussneigung_grad", "aufsetzkraft": "aufsetzkraft_xG"}.get(name, f"{name}_{einheit}")
             res[key] = round(float(v.mean()), 3) if len(v) else None
-            if name in ("randueberstand", "mittenabweichung"):
+            if name in ("randueberstand", "randueberstand_schuh", "mittenabweichung"):
                 res[key + "_p95"] = round(float(np.percentile(v, 95)), 3) if len(v) else None
             res[f"n_{name}"] = int(len(v))
         return res
 
     ergebnis = {"policy": args_cli.policy, "checkpoint": args_cli.checkpoint, "num_envs": n,
-                "simulierte_zeit_s": args_cli.seconds, "geschwindigkeit_m_s": mg.GESCHWINDIGKEIT,
+                "simulierte_zeit_s": args_cli.seconds,
+                "schuh_annahme_m": {"vorne": args_cli.schuh_vorne, "hinten": args_cli.schuh_hinten,
+                                    "halbbreite": args_cli.schuh_halbbreite}, "geschwindigkeit_m_s": mg.GESCHWINDIGKEIT,
                 "je_spalte": {}, "je_richtung_hoehe": {}, "je_richtung_tiefe": {}, "gesamt": {}}
     for i, (name, r, h, w) in enumerate(sp):
         ergebnis["je_spalte"][name] = kennzahlen([j == i for j in range(n_sp)])
@@ -279,11 +310,12 @@ def main():
         json.dump(ergebnis, fh, indent=1, ensure_ascii=False)
     # Kurztabelle fuer das Log
     print(f"[M0] {args_cli.policy}: {pfad}")
-    print("[M0] Spalte              Ep  Sturz%  Erfolg%  Rand%  Mitte_cm  Anst/m  Neig°  Kraft")
+    print("[M0] Spalte              Ep  Sturz%  Erfolg%  Rand%  Mitte_cm  Anst/m  Neig°  Kraft  RandSchuh%  SchuhAnst/m")
     for name, m in ergebnis["je_spalte"].items():
         print(f"[M0] {name:18s} {m['episoden']:4d} {m['sturzrate_pct']!s:>7} {m['treppenerfolg_pct']!s:>8} "
               f"{m['randueberstand_pct']!s:>6} {m['mittenabweichung_cm']!s:>9} {m['anstoesse_pro_m']!s:>7} "
-              f"{m['fussneigung_grad']!s:>6} {m['aufsetzkraft_xG']!s:>6}", flush=True)
+              f"{m['fussneigung_grad']!s:>6} {m['aufsetzkraft_xG']!s:>6} {m['randueberstand_schuh_pct']!s:>10} "
+              f"{m['schuh_anstoesse_pro_m']!s:>11}", flush=True)
     print("[M0] FERTIG", flush=True)
     env.close()
 

@@ -33,6 +33,10 @@ sbatch claas/treppe_fussplatzierung/submit_m0_fussplatzierung_messen.sh
 | `anstoesse_pro_m` | Fußstöße (waagerechte Kraft > 2 × senkrechte) je Meter |
 | `fussneigung_grad` | Neigung der Sohle 0,1 s nach dem Aufsetzen |
 | `aufsetzkraft_xG` | Kraftspitze in den ersten 0,1 s / Gewichtskraft |
+| `randueberstand_schuh_pct` | wie Randüberstand, aber für einen Schuh-Umriss (echter G1 trägt Kinderschuhe Gr. 35) |
+| `schuh_anstoesse_pro_m` | Schwungphase: Schuhspitze läge im Gelände (rein geometrisch) |
+
+Die Schuhmaße sind Schätzwerte (`--schuh_vorne 0.16 --schuh_hinten 0.08 --schuh_halbbreite 0.04`, Meter ab `ankle_roll_link`). Nach dem Vermessen über `EXTRA="--schuh_vorne ..."` setzen.
 
 ## Stand
 
