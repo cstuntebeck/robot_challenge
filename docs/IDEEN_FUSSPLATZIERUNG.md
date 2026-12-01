@@ -35,11 +35,11 @@ Auf einer 30-cm-Stufe hat die Sohle nur **±4,6 cm** Spielraum. Das Höhenraster
 
 ## Experimente
 
-Start für alle Läufe: L3 mit L3-Rezept, 4000 Iterationen (~1,5 h H200). Neue Rewards sind privilegiert (echtes Gelände). Neue Beobachtungen kommen aus der gestörten Karte, später aus der Kamera-Heightmap (`claas/heightmap/`). Code in einem neuen Ordner `claas/fuss/`, Configs erben von der L3-Config in `cpr/claas_g1_23dof_eds.py`. Katyas Dateien werden nur importiert.
+Start für alle Läufe: L3 mit L3-Rezept, 4000 Iterationen (~1,5 h H200). Neue Rewards sind privilegiert (echtes Gelände). Neue Beobachtungen kommen aus der gestörten Karte, später aus der Kamera-Heightmap (`claas/heightmap/`). Code im Ordner `claas/treppe_fussplatzierung/`, Configs erben von der L3-Config in `cpr/claas_g1_23dof_eds.py`. Katyas Dateien werden nur importiert.
 
 ### M0: Basis messen (kein Training)
 
-L3 und L1 im Auswertemodus wie E0–E6, mit den neuen Kennzahlen unten. Treppen 8/12/15/18 cm hoch, 26/30/35 cm tief, auf und ab getrennt.
+L3 und L1 im Auswertemodus wie E0–E6, mit den neuen Kennzahlen unten. Skript: `claas/treppe_fussplatzierung/m0_fussplatzierung_messen.py`, Start siehe [README dort](../claas/treppe_fussplatzierung/README.md). Treppen 8/12/15/18 cm hoch, 26/30/35 cm tief, auf und ab getrennt.
 
 ### Rewards
 
