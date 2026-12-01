@@ -49,6 +49,8 @@ parser.add_argument("--schuh_halbbreite_hinten", type=float, default=0.036, help
 # Seitenfotos (01.12.): Sohle Ferse ~2,1 cm, Ballen ~1,6 cm, Spitze ~1 cm aufgebogen (auch angezogen am Roboter).
 # Die Schuhunterseite bewegt sich am echten Roboter wie die Sim-Sohle (alles ~2 cm hoeher), daher bleibt
 # z = Sim-Sohle; nur die Spitze liegt um die Aufbiegung hoeher.
+parser.add_argument("--schuh_masse", type=float, default=0.22,
+                    help="kg je Schuh, ANNAHME (nicht gewogen); M0 misst geometrisch, Wert wird nur ins JSON geschrieben")
 parser.add_argument("--schuh_spitze_hoch", type=float, default=0.010, help="m Aufbiegung der Spitze, angezogen")
 cli_args.add_rsl_rl_args(parser)
 AppLauncher.add_app_launcher_args(parser)
@@ -309,7 +311,8 @@ def main():
     ergebnis = {"policy": args_cli.policy, "checkpoint": args_cli.checkpoint, "num_envs": n,
                 "simulierte_zeit_s": args_cli.seconds,
                 "schuh_annahme_m": {"vorne": _SV, "hinten": _SH, "halbbreiten": _HB,
-                                    "spitze_hoch": args_cli.schuh_spitze_hoch}, "geschwindigkeit_m_s": mg.GESCHWINDIGKEIT,
+                                    "spitze_hoch": args_cli.schuh_spitze_hoch,
+                                    "masse_kg_annahme": args_cli.schuh_masse}, "geschwindigkeit_m_s": mg.GESCHWINDIGKEIT,
                 "je_spalte": {}, "je_richtung_hoehe": {}, "je_richtung_tiefe": {}, "gesamt": {}}
     for i, (name, r, h, w) in enumerate(sp):
         ergebnis["je_spalte"][name] = kennzahlen([j == i for j in range(n_sp)])

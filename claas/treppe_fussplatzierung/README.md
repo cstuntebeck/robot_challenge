@@ -36,7 +36,7 @@ sbatch claas/treppe_fussplatzierung/submit_m0_fussplatzierung_messen.sh
 | `randueberstand_schuh_pct` | wie Randüberstand, aber für einen Schuh-Umriss (echter G1 trägt Kinderschuhe Gr. 35) |
 | `schuh_anstoesse_pro_m` | Schwungphase: Schuhspitze läge im Gelände (rein geometrisch) |
 
-Schuhmaße aus dem Umriss auf A4 (01.12.): Länge ~23,9 cm, Breite Ballen ~9,8 cm, Mittelfuß ~7,9 cm, Ferse ~7,3 cm (Bleistiftlinie ~0,5 cm abgezogen). Voreinstellung: `--schuh_vorne 0.142 --schuh_hinten 0.097 --schuh_halbbreite_vorne 0.049 --schuh_halbbreite_mitte 0.040 --schuh_halbbreite_hinten 0.036` (Meter ab `ankle_roll_link`). Sohle laut Seitenfoto: Ferse 2,1 cm, Ballen 1,6 cm, Spitze auch angezogen ~1 cm aufgebogen (`--schuh_spitze_hoch 0.010`). Sitz im Schuh aus dem Foto am Roboter: Unterschenkelachse ~9,7 cm vor der Schuhferse (±1,5 cm), genauer nachmessen. Ändern über `EXTRA="--schuh_vorne ..."`.
+Schuhmaße aus dem Umriss auf A4 (01.12.): Länge ~23,9 cm, Breite Ballen ~9,8 cm, Mittelfuß ~7,9 cm, Ferse ~7,3 cm (Bleistiftlinie ~0,5 cm abgezogen). Voreinstellung: `--schuh_vorne 0.142 --schuh_hinten 0.097 --schuh_halbbreite_vorne 0.049 --schuh_halbbreite_mitte 0.040 --schuh_halbbreite_hinten 0.036` (Meter ab `ankle_roll_link`). Sohle laut Seitenfoto: Ferse 2,1 cm, Ballen 1,6 cm, Spitze auch angezogen ~1 cm aufgebogen (`--schuh_spitze_hoch 0.010`). Sitz im Schuh aus dem Foto am Roboter: Unterschenkelachse ~9,7 cm vor der Schuhferse (±1,5 cm), genauer nachmessen. Masse: Annahme ~0,22 kg je Schuh (typischer Kinderturnschuh Gr. 35, nicht gewogen), `--schuh_masse 0.22`; M0 rechnet rein geometrisch und schreibt den Wert nur ins JSON. Ändern über `EXTRA="--schuh_vorne ..."`.
 
 ## Stand
 
