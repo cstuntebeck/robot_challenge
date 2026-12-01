@@ -46,6 +46,10 @@ parser.add_argument("--schuh_hinten", type=float, default=0.075, help="m hinter 
 parser.add_argument("--schuh_halbbreite_vorne", type=float, default=0.049, help="m, Ballen")
 parser.add_argument("--schuh_halbbreite_mitte", type=float, default=0.040, help="m, Mittelfuss")
 parser.add_argument("--schuh_halbbreite_hinten", type=float, default=0.036, help="m, Ferse")
+# Seitenfoto (01.12.): Sohle Ferse ~2,1 cm, Ballen ~1,6 cm, Spitze unbelastet ~1 cm aufgebogen, angezogen weniger.
+# Die Schuhunterseite bewegt sich am echten Roboter wie die Sim-Sohle (alles ~2 cm hoeher), daher bleibt
+# z = Sim-Sohle; nur die Spitze liegt um die Aufbiegung hoeher.
+parser.add_argument("--schuh_spitze_hoch", type=float, default=0.005, help="m Aufbiegung der Spitze, angezogen")
 cli_args.add_rsl_rl_args(parser)
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
@@ -93,8 +97,8 @@ _HB = {"hinten": args_cli.schuh_halbbreite_hinten, "mitte": args_cli.schuh_halbb
 SCHUH = ([(-_SH, y, -0.035) for y in (-_HB["hinten"], 0.0, _HB["hinten"])]
          + [((_SV - _SH) / 2, y, -0.035) for y in (-_HB["mitte"], 0.0, _HB["mitte"])]
          + [(_SV - 0.02, y, -0.035) for y in (-_HB["vorne"], 0.0, _HB["vorne"])]
-         + [(_SV, y, -0.035) for y in (-_HB["vorne"] / 2, 0.0, _HB["vorne"] / 2)])
-SCHUHSPITZE = [(_SV, y, -0.035) for y in (-_HB["vorne"] / 2, 0.0, _HB["vorne"] / 2)]
+         + [(_SV, y, -0.035 + args_cli.schuh_spitze_hoch) for y in (-_HB["vorne"] / 2, 0.0, _HB["vorne"] / 2)])
+SCHUHSPITZE = [(_SV, y, -0.035 + args_cli.schuh_spitze_hoch) for y in (-_HB["vorne"] / 2, 0.0, _HB["vorne"] / 2)]
 OHNE_STUETZE = 0.015  # m: Boden so weit unter dem Sohlenpunkt = keine Stuetze
 KONTAKT_N = 10.0
 NACH_AUFSETZEN = 5  # Policy-Schritte = 0,1 s
@@ -304,7 +308,8 @@ def main():
 
     ergebnis = {"policy": args_cli.policy, "checkpoint": args_cli.checkpoint, "num_envs": n,
                 "simulierte_zeit_s": args_cli.seconds,
-                "schuh_annahme_m": {"vorne": _SV, "hinten": _SH, "halbbreiten": _HB}, "geschwindigkeit_m_s": mg.GESCHWINDIGKEIT,
+                "schuh_annahme_m": {"vorne": _SV, "hinten": _SH, "halbbreiten": _HB,
+                                    "spitze_hoch": args_cli.schuh_spitze_hoch}, "geschwindigkeit_m_s": mg.GESCHWINDIGKEIT,
                 "je_spalte": {}, "je_richtung_hoehe": {}, "je_richtung_tiefe": {}, "gesamt": {}}
     for i, (name, r, h, w) in enumerate(sp):
         ergebnis["je_spalte"][name] = kennzahlen([j == i for j in range(n_sp)])
