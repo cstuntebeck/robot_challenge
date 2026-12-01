@@ -38,10 +38,14 @@ parser.add_argument("--out", required=True)
 parser.add_argument("--num_envs", type=int, default=96)
 parser.add_argument("--seconds", type=float, default=120.0, help="simulierte Zeit")
 # Echter G1 traegt Kinder-Turnschuhe Gr. 35 (Claas, 01.12.). Die Sim kennt keinen Schuh; hier wird nur
-# geometrisch geprueft, was ein laengerer Schuh bedeuten wuerde. SCHAETZWERTE, am echten Schuh nachmessen.
-parser.add_argument("--schuh_vorne", type=float, default=0.160, help="m vor ankle_roll_link bis Schuhspitze")
-parser.add_argument("--schuh_hinten", type=float, default=0.080, help="m hinter ankle_roll_link bis Ferse")
-parser.add_argument("--schuh_halbbreite", type=float, default=0.040, help="m")
+# geometrisch geprueft, was der Schuh bedeutet. Masse aus dem Umriss auf A4 (01.12.): Laenge ~23,9 cm,
+# Ballen ~9,8 cm, Mittelfuss ~7,9 cm, Ferse ~7,3 cm breit (Bleistiftlinie ~0,5 cm abgezogen).
+# Wo der Roboterfuss im Schuh sitzt, ist geschaetzt (Ferse 1,5 cm hinter der Roboterferse).
+parser.add_argument("--schuh_vorne", type=float, default=0.164, help="m vor ankle_roll_link bis Schuhspitze")
+parser.add_argument("--schuh_hinten", type=float, default=0.075, help="m hinter ankle_roll_link bis Ferse")
+parser.add_argument("--schuh_halbbreite_vorne", type=float, default=0.049, help="m, Ballen")
+parser.add_argument("--schuh_halbbreite_mitte", type=float, default=0.040, help="m, Mittelfuss")
+parser.add_argument("--schuh_halbbreite_hinten", type=float, default=0.036, help="m, Ferse")
 cli_args.add_rsl_rl_args(parser)
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
@@ -82,9 +86,15 @@ for key, task in TASKS.items():
 FUESSE = ["left_ankle_roll_link", "right_ankle_roll_link"]
 SOHLE = [(x, y, -0.035) for x in (-0.060, 0.0375, 0.135) for y in (-0.030, 0.0, 0.030)]
 SOHLENMITTE = (0.0375, 0.0, -0.035)
-SCHUH = [(x, y, -0.035) for x in (-args_cli.schuh_hinten, 0.0375, args_cli.schuh_vorne)
-         for y in (-args_cli.schuh_halbbreite, 0.0, args_cli.schuh_halbbreite)]
-SCHUHSPITZE = [(args_cli.schuh_vorne, y, -0.035) for y in (-args_cli.schuh_halbbreite, 0.0, args_cli.schuh_halbbreite)]
+# Umriss: hinten (Ferse), Mitte, Ballen (2 cm hinter der Spitze), Spitze (abgerundet: halbe Ballenbreite)
+_SV, _SH = args_cli.schuh_vorne, args_cli.schuh_hinten
+_HB = {"hinten": args_cli.schuh_halbbreite_hinten, "mitte": args_cli.schuh_halbbreite_mitte,
+       "vorne": args_cli.schuh_halbbreite_vorne}
+SCHUH = ([(-_SH, y, -0.035) for y in (-_HB["hinten"], 0.0, _HB["hinten"])]
+         + [((_SV - _SH) / 2, y, -0.035) for y in (-_HB["mitte"], 0.0, _HB["mitte"])]
+         + [(_SV - 0.02, y, -0.035) for y in (-_HB["vorne"], 0.0, _HB["vorne"])]
+         + [(_SV, y, -0.035) for y in (-_HB["vorne"] / 2, 0.0, _HB["vorne"] / 2)])
+SCHUHSPITZE = [(_SV, y, -0.035) for y in (-_HB["vorne"] / 2, 0.0, _HB["vorne"] / 2)]
 OHNE_STUETZE = 0.015  # m: Boden so weit unter dem Sohlenpunkt = keine Stuetze
 KONTAKT_N = 10.0
 NACH_AUFSETZEN = 5  # Policy-Schritte = 0,1 s
@@ -294,8 +304,7 @@ def main():
 
     ergebnis = {"policy": args_cli.policy, "checkpoint": args_cli.checkpoint, "num_envs": n,
                 "simulierte_zeit_s": args_cli.seconds,
-                "schuh_annahme_m": {"vorne": args_cli.schuh_vorne, "hinten": args_cli.schuh_hinten,
-                                    "halbbreite": args_cli.schuh_halbbreite}, "geschwindigkeit_m_s": mg.GESCHWINDIGKEIT,
+                "schuh_annahme_m": {"vorne": _SV, "hinten": _SH, "halbbreiten": _HB}, "geschwindigkeit_m_s": mg.GESCHWINDIGKEIT,
                 "je_spalte": {}, "je_richtung_hoehe": {}, "je_richtung_tiefe": {}, "gesamt": {}}
     for i, (name, r, h, w) in enumerate(sp):
         ergebnis["je_spalte"][name] = kennzahlen([j == i for j in range(n_sp)])

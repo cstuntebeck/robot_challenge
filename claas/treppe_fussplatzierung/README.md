@@ -36,7 +36,7 @@ sbatch claas/treppe_fussplatzierung/submit_m0_fussplatzierung_messen.sh
 | `randueberstand_schuh_pct` | wie Randüberstand, aber für einen Schuh-Umriss (echter G1 trägt Kinderschuhe Gr. 35) |
 | `schuh_anstoesse_pro_m` | Schwungphase: Schuhspitze läge im Gelände (rein geometrisch) |
 
-Die Schuhmaße sind Schätzwerte (`--schuh_vorne 0.16 --schuh_hinten 0.08 --schuh_halbbreite 0.04`, Meter ab `ankle_roll_link`). Nach dem Vermessen über `EXTRA="--schuh_vorne ..."` setzen.
+Schuhmaße aus dem Umriss auf A4 (01.12.): Länge ~23,9 cm, Breite Ballen ~9,8 cm, Mittelfuß ~7,9 cm, Ferse ~7,3 cm (Bleistiftlinie ~0,5 cm abgezogen). Voreinstellung: `--schuh_vorne 0.164 --schuh_hinten 0.075 --schuh_halbbreite_vorne 0.049 --schuh_halbbreite_mitte 0.040 --schuh_halbbreite_hinten 0.036` (Meter ab `ankle_roll_link`). Geschätzt ist nur, wo der Roboterfuß im Schuh sitzt. Ändern über `EXTRA="--schuh_vorne ..."`.
 
 ## Stand
 

@@ -102,14 +102,14 @@ R2, R3, R5, O2, O3, C2, H3 sind Alternativen, falls ein Schritt nicht wirkt. H3 
 
 ## Nachtrag: Schuhe am echten G1 (01.12.)
 
-Der echte G1 trägt Kinder-Turnschuhe Größe 35 zur Dämpfung und zum Schutz (Foto von Claas). Die Simulation kennt keinen Schuh, sie rechnet mit dem nackten, starren Fuß. Die Werte unten sind **Schätzungen** für Größe 35 und müssen am echten Schuh nachgemessen werden.
+Der echte G1 trägt Kinder-Turnschuhe Größe 35 zur Dämpfung und zum Schutz (Foto von Claas). Die Simulation kennt keinen Schuh, sie rechnet mit dem nackten, starren Fuß. Umriss am 01.12. auf A4-Karopapier abgezeichnet (5-mm-Raster, Geodreieck als Maßstab). Daraus, nach Abzug von ~0,5 cm für die Bleistiftlinie: **Länge ~23,9 cm, Breite Ballen ~9,8 cm, Mittelfuß ~7,9 cm, Ferse ~7,3 cm**. Der Umriss zeigt die größte Ausdehnung des Schuhs; die Fläche, die wirklich den Boden berührt, ist wegen der aufgebogenen Spitze etwas kürzer. Sohlendicke und Masse fehlen noch.
 
 | Thema | Sim heute | Mit Schuh (geschätzt) | Folge |
 | --- | --- | --- | --- |
-| Länge Kontaktfläche | 20,8 cm | ~24 cm außen | weniger Spielraum auf der Stufe |
-| Spielraum auf 30-cm-Stufe | ±4,6 cm | ~±3,0 cm | mittig Aufsetzen wird noch wichtiger |
-| Spielraum auf 26-cm-Stufe | ±2,6 cm | ~±1,0 cm | praktisch kein Spielraum, C1 (Stufentiefe) wird Pflicht |
-| Spitze vor dem Knöchel | 13,5 cm | ~16 cm | mehr Anstoßen beim Aufstieg, R4/R5 vorziehen |
+| Länge Kontaktfläche | 20,8 cm | 23,9 cm (Umriss) | weniger Spielraum auf der Stufe |
+| Spielraum auf 30-cm-Stufe | ±4,6 cm | ±3,0 cm | mittig Aufsetzen wird noch wichtiger |
+| Spielraum auf 26-cm-Stufe | ±2,6 cm | ±1,0 cm | praktisch kein Spielraum, C1 (Stufentiefe) wird Pflicht |
+| Spitze vor dem Knöchel | 13,5 cm | ~16,4 cm (Sitz im Schuh geschätzt) | mehr Anstoßen beim Aufstieg, R4/R5 vorziehen |
 | Sohlendicke | 0 | ~2 cm, weich (EVA) | Bein effektiv länger, Fußhöhe und Becken ~2 cm höher |
 | Kontakt | starr | gedämpft, Spitze/Ferse aufgebogen | weichere Landung, evtl. Nachschwingen; B1 (Ballen) weniger nötig |
 | Reibung | 0,3–1,25 zufällig | Gummisohle, eher hoch | Schwäche bei μ < 0,3 auf trockenem Boden weniger kritisch |
@@ -117,8 +117,8 @@ Der echte G1 trägt Kinder-Turnschuhe Größe 35 zur Dämpfung und zum Schutz (F
 
 **Vorschläge (je eine Variable):**
 
-- **S0 Schuh vermessen:** Außenlänge, Breite, Sohlendicke an Ferse und Ballen, Überstand vorn und hinten gegenüber dem Roboterfuß, Masse. Ohne diese Werte bleiben alle Zahlen oben Schätzungen.
-- **M0 misst den Schuh schon mit:** `randueberstand_schuh_pct` und `schuh_anstoesse_pro_m` prüfen geometrisch einen Schuh-Umriss (Parameter `--schuh_vorne`, `--schuh_hinten`, `--schuh_halbbreite`). Die Sim-Physik ändert sich dadurch nicht.
+- **S0 Schuh vermessen:** Umriss erledigt (Länge, Breiten). Es fehlen Sohlendicke an Ferse und Ballen, Masse und wo der Roboterfuß im Schuh sitzt (Abstand Schuhferse bis Knöchelachse).
+- **M0 misst den Schuh schon mit:** `randueberstand_schuh_pct` und `schuh_anstoesse_pro_m` prüfen geometrisch einen Schuh-Umriss (Umriss aus der Messung, Parameter `--schuh_*`). Die Sim-Physik ändert sich dadurch nicht.
 - **S1 Kollisionsform des Fußes an den Schuh anpassen** (Umriss + 2 cm Sohle), neuer Lauf ab L3. Umsetzung als eigene Kopie der Roboterbeschreibung unter `claas/`, nicht in `vendor/`. Dasselbe im MuJoCo-Modell für Sim-to-Sim.
 - **S2 Nachgiebigen Kontakt am Fuß** einstellen bzw. randomisieren (PhysX „compliant contact“: Steifigkeit und Dämpfung im Fußmaterial) plus Fußmasse +0–0,3 kg. Ob sich das pro Reset randomisieren lässt oder nur pro Lauf, muss in Isaac Lab 2.3 geprüft werden.
 
@@ -126,7 +126,7 @@ Reihenfolge: S0 → M0 (mit Schuh-Umriss) → S1 vor dem nächsten Realtest, S2 
 
 ## Offene Fragen
 
-- Schuh vermessen (S0): Länge, Breite, Sohlendicke, Überstand, Masse.
+- Schuh: Sohlendicke, Masse und Sitz des Roboterfußes im Schuh fehlen noch (Umriss ist gemessen).
 - Knöchelmomente am echten G1 (Parallelgetriebe) prüfen; davon hängt B1 ab.
 - Welche Treppe beim Realtest (Höhe, Tiefe)? Danach richten sich C1 und M0.
 - Mit Katya klären, ob H1 `k8_batch_planner` ohne Zustandsautomat nutzen kann.
