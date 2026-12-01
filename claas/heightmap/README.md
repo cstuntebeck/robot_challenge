@@ -12,6 +12,8 @@ Bisher sehen unsere Lehrer-Policies (L1–L3) und Katyas Fußplaner ein **perfek
 | `selftest_cpu.py` | Selbsttest ohne Isaac Lab (CPU, ~1 min) an einer synthetischen Treppe |
 | `test_camera_heightmap.py` | Test in Isaac Lab: Lehrer L1 läuft Treppen, Karte gegen exakte Höhe |
 | `submit_camera_heightmap.sh` | Slurm-Job für den Test, Ergebnisse nach `ergebnisse/<jobid>/` |
+| `hm_policy_cfg.py` | Env-Configs: L3 mit Kamera-Karte als Policy-Beobachtung (H1–H7) |
+| `kette_hm.sh`, `kette_hm2.sh` | Job-Ketten H0–H5 und (korrigiert) H0b, H1b, H6, H7 |
 
 ## So funktioniert es
 
@@ -30,23 +32,26 @@ Tiefenbild           ── Fehlermodell ──►  Punktwolke  ──►  Raste
 
 ## Geometrie der Halterung
 
-Die STL der Halterung liegt nicht vor; laut `KAMERA_D435.md` gibt es sie bei den Betreuern „auf Nachfrage“. Bis dahin gelten diese Annahmen, alle in `MountParams`:
+Gemessen an der STL der Halterung (`halterung_d435.stl`, von Claas am 01.12. bereitgestellt; liegt nicht im Repo). Die Werte stehen in `MountParams.stl_origin` / `stl_front`.
 
 | Größe | Wert | Herkunft |
 | --- | --- | --- |
-| Montage | `torso_link` (Brust), **eine** Kamera | Vorgabe; KAMERA_D435.md: Druckversion nur für die Brust |
-| Neigung | 62,44° nach unten | untere Kamera der Halterung: unterer Bildrand zeigt senkrecht nach unten (`sensor_view.layout()`) |
+| Montage | `torso_link` (Brust), **eine** Kamera im unteren Sitz | Vorgabe; die Halterung hat zwei Sitze |
+| Neigung unterer Sitz | **62,44°** nach unten | Sitzfläche der STL (flächengewichtete Normale). Stimmt exakt mit der Rechnung „unterer Bildrand senkrecht“ überein |
+| Neigung oberer Sitz | 9,32° | STL, ebenfalls wie gerechnet (wird nicht benutzt) |
+| Kamera seitlich | Gehäusemitte 17,5 mm rechts (−y), **Tiefen-Ursprung (linker Imager) genau auf der Mittellinie** | STL: Sitz bei y = −17,5 mm, 80 mm breit. Beide Sitze sind so versetzt, dass der Tiefen-Ursprung bei y = 0 liegt |
+| Tiefen-Ursprung | 4,2 mm hinter der Scheibe | Intel-Datenblatt D435 |
+| Bezugsrahmen der STL | passt an `torso_link.STL` (Rumpf-Ursprung 54 mm über dem Becken). Unser Modell `g1_23dof_rev_1_0` hat den Rumpf-Ursprung 44 mm über dem Becken, daher **z der STL + 10 mm** | Rückseite der Halterung liegt bei x = 53–56 mm genau an der Brust von `torso_link.STL` an; am rev-1.0-Mesh würde sie 1,5 cm eindringen. **Annahme**, bitte mit dem Betreuer bestätigen |
 | Sichtfeld, Tiefenbereich | 87° × 55,1°, 0,3–3,0 m | KAMERA_D435.md |
-| Brust-Vorderkante | 0,084 m vor `torso_link` | **gemessen** am Unitree-Mesh `torso_link_23dof_rev_1_0.STL` (Ersatzwert in sensor_view.py war 0,15 m) |
-| Kamerafront vor dem Körper | 51,7 mm (2 cm Luft + 5 mm Platte + Gehäuse) | sensor_view.py |
-| Kamerahöhe | 0,156 m über `torso_link` | wie `claas/eds/eds_collect.py`, **TODO STL** |
-| Tiefen-Ursprung | linker Bildsensor: 17,5 mm seitlich (+y), 4,2 mm hinter der Scheibe | KAMERA_D435.md, Intel-Datenblatt. **TODO**: Vorzeichen prüfen |
 
 Ergebnis im `torso_link`-Rahmen (x vor, y links, z oben):
 
-| | Neigung | Tiefen-Ursprung [m] |
-| --- | --- | --- |
-| D435 | 62,44° | (0,134, 0,018, 0,160) |
+| | Neigung | Mitte Scheibe [m] | Tiefen-Ursprung [m] |
+| --- | --- | --- | --- |
+| D435 (unterer Sitz) | 62,44° | (0,143, −0,018, 0,222) | **(0,141, 0,000, 0,226)** |
+| vorher angenommen | 62,44° | | (0,134, 0,018, 0,160) |
+
+Die Kamera sitzt also **6,6 cm höher** als bisher angenommen und mittig. Die Neigung war schon richtig. `MountParams(stl_origin=None)` schaltet auf die alte Rechnung zurück.
 
 ## Fehlermodell
 
@@ -113,18 +118,31 @@ Das Log steht in `logs/slurm_claas_hm_<jobid>.out`.
 
 | | Abdeckung | Bias | RMSE | MAE | Ausreißer > 5 cm |
 | --- | --- | --- | --- | --- | --- |
-| ideal | 77 % | −0,1 cm | 1,9 cm | 0,4 cm | 5,0 % |
-| realistisch | 77 % | +0,5 cm | 3,4 cm | 2,6 cm | 6,1 % |
+| ideal, Lage aus STL | 81 % | −0,1 cm | 1,6 cm | 0,4 cm | 4,6 % |
+| realistisch, Lage aus STL | 81 % | +0,5 cm | 3,4 cm | 2,6 cm | 5,8 % |
+| ideal, alte Lage | 77 % | −0,1 cm | 1,9 cm | 0,4 cm | 5,0 % |
+| realistisch, alte Lage | 77 % | +0,5 cm | 3,4 cm | 2,6 cm | 6,1 % |
 
 - Die ideale Kamera trifft die Höhe bis auf die Zellen an den Stufenkanten exakt. Dort mittelt eine 2-cm-Zelle über die Kante; daher kommen die Ausreißer.
 - Von 0 bis 1 m vor `torso_link` ist das Raster voll abgedeckt. Den Bereich 0,2–0,4 m hinter dem Glied sehen die Kameras nicht; er wird nur durch die Persistenz teilweise gefüllt (10 bzw. 30 %).
 - Eine zweite, flacher geneigte Kamera würde im Raster bis 1 m kaum beitragen: Bei 9° Neigung trifft ihr unterster Strahl den ebenen Boden erst ~1,3 m vor dem Roboter.
 
-**Isaac-Test:** steht noch aus.
+**Isaac-Test H0 (Job 9590212, alte Lage, 16 Roboter, Lehrer L1 auf Treppen, 20 s):**
+
+| | Abdeckung | Bias | RMSE | MAE | Ausreißer > 5 cm |
+| --- | --- | --- | --- | --- | --- |
+| ideal | 78 % | +0,05 cm | 0,9 cm | 0,1 cm | 0,9 % |
+| realistisch | 83 % | +0,05 cm | 3,2 cm | 2,0 cm | 10 % |
+
+- 0–1 m vor `torso_link` sind 96–100 % der Zellen gefüllt, −0,2..0 m 53 % (ideal), hinter −0,2 m fast nichts.
+- 3 % der Pixel sind durch Beine/Arme verdeckt, 2 % fliegende Pixel. Karte 18 ms je Aktualisierung (16 Roboter).
+- Die realistische Karte deckt mehr ab als die ideale, weil Odometrie-Drift und Montagefehler Punkte in Nachbarzellen verschmieren.
+
+**Wichtig für Policies (H1, 01.12.):** Lücken dürfen nicht mit −1 gefüllt werden. Für eine L3-Policy heißt −1 „Boden 0,5 m über der Brust“; mit diesem Füllwert stürzte L3 nach 0,3 s. `camera_height_scan` füllt Lücken jetzt mit dem Boden unter dem tieferen Fuß (Kinematik, `FOOT_SOLE` = 35 mm) und verwirft die Karte sofort beim Episoden-Reset.
 
 ## Offene Punkte
 
-1. STL der Halterung bei den Betreuern anfragen. Damit `z_lower` (Kamerahöhe), die Neigung und das Vorzeichen von `imager_y` prüfen.
-2. Isaac-Test laufen lassen, Ergebnis hier und in Notion eintragen.
+1. Bezugsrahmen der STL (torso_link.STL vs. rev 1.0, ±10 mm in z) mit dem Betreuer bestätigen.
+2. Kette 2 (`kette_hm2.sh`: H0b, H1b, H6, H7) mit STL-Lage und neuem Lückenwert auswerten.
 3. An Katya übergeben: in einer Kopie der k8-Dateien `read_local_map` durch `read_camera_map` ersetzen.
 4. Für die Policy (CD2): das 165er-EDS-Raster aus dieser Karte ableiten oder die Karte direkt als Beobachtung nutzen.
