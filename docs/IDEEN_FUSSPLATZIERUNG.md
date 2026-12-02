@@ -90,7 +90,7 @@ Dazu wie bisher Sturzrate, `error_vel_xy`, `error_vel_yaw`, Terrain-Level. MuJoC
 
 ## Reihenfolge bis CD2
 
-1. **M0** Basis L3 und L1 messen (ein Auswertejob).
+1. **M0** Basis L3 und L1 messen (ein Auswertejob). **Erledigt 02.12., Job 9604502**, Ergebnis in [EXPERIMENTE.md](EXPERIMENTE.md).
 2. **R1** Stützanteil.
 3. **R4** Anstoßen.
 4. **O1** feineres Raster (Ergebnis auch für die Kamera-Heightmap relevant).

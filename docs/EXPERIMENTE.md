@@ -233,6 +233,34 @@ Ergebnisse folgen.
   Die frühe Phase ist nicht vergleichbar: L3 startete ab A8 (ohne Treppenerfahrung), P1 ab dem fertigen L3.
 - **Schluss:** Kein belastbarer Gewinn. Alle Unterschiede liegen unter der Schwelle von ~0,5 % Sturzrate bzw. ~0,05 m/s (ein Seed). Außerdem hatte P1 4000 Iterationen mehr. Die Wertfunktion war mit der exakten Höhenkarte offenbar schon gut genug. Reibung, Masse und Kontaktkräfte verbessern sie nur wenig (Value Loss −10 %). Für den Schüler ändert sich nichts, weil die Policy gleich bleibt. **Empfehlung:** L3 bleibt die Wahrnehmungs-Referenz. Ein privilegierter Critic lohnt sich eher bei stärkerer DR (z. B. Reibung < 0,3 wie bei A11), da dort die Reibung mehr erklärt.
 
+### M0: Fußplatzierung messen (02.12., Claas)
+
+- **Frage:** Wo setzen L3 und L1 auf Treppen heute die Füße hin, bevor wir Rewards für mittiges und flaches Aufsetzen testen? Plan und Ideen: [IDEEN_FUSSPLATZIERUNG.md](IDEEN_FUSSPLATZIERUNG.md).
+- **Änderung:** keine Policy-Änderung, nur Auswertung. Messgelände mit 24 Treppen: auf/ab × Stufenhöhe 8/12/15/18 cm × Stufentiefe 26/30/35 cm. vx 0,5 m/s, Curriculum, Schubsen und Gain-DR aus. Code: [`claas/treppe_fussplatzierung/`](../claas/treppe_fussplatzierung/README.md).
+- **Lauf:** Kurztest 9599154 (L3, 10 s), voll 9604502 (L3 und L1, 96 Roboter, 120 s, 10 min). Je Treppe 24 Episoden. Ergebnisse: `runs/claas/treppe_fussplatzierung/9604502/m0_{L3,L1}.json`.
+- **Ergebnis L3** (Mittel über die Stufentiefen):
+
+  | Richtung, Höhe | Erfolg (≥ 6 Stufen) | Randüberstand | mit Schuh | Mittenabw. | Anstöße/m | Neigung |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | auf 8 cm | 100 % | 6,7 % | 9,5 % | 6,8 cm | 2,3 | 2,9° |
+  | auf 12 cm | 97 % | 14,1 % | 17,9 % | 6,7 cm | 2,8 | 5,0° |
+  | auf 15 cm | 67 % | 15,6 % | 19,6 % | 6,8 cm | 2,6 | 5,3° |
+  | auf 18 cm | 3 % | 16,0 % | 20,1 % | 6,3 cm | 2,3 | 5,4° |
+  | ab 8 cm | 100 % | 12,4 % | 19,1 % | 9,2 cm | 0,1 | 7,3° |
+  | ab 12 cm | 100 % | 17,1 % | 25,7 % | 9,0 cm | 0,1 | 8,3° |
+  | ab 15 cm | 100 % | 19,3 % | 28,5 % | 8,9 cm | 0,2 | 9,2° |
+  | ab 18 cm | 100 % | 20,7 % | 30,3 % | 8,3 cm | 0,4 | 10,0° |
+
+  Randüberstand = Anteil der 9 Sohlenpunkte ohne Stütze (Boden > 1,5 cm tiefer) bei Kontakt. „Mit Schuh“ = derselbe Wert für den Umriss des Kinderschuhs Gr. 35, rein geometrisch.
+- **Schluss:**
+  - **Keine Stürze** in allen 24 Treppen bei L3 und L1 (alle Episoden enden mit time_out). Der Engpass beim Aufstieg ist nicht Sturz, sondern Vorankommen: Ab 15 cm bleibt L3 oft stehen, bei 18 cm schafft es fast nie 6 Stufen.
+  - **Der Fuß steht nicht mittig.** Die Sohlenmitte liegt im Mittel 6–7 cm (auf) bzw. 8–10 cm (ab) neben der Trittmitte. Der Spielraum bei voller Auflage ist nur ±4,6 cm (30 cm Stufe). Ein Ziel für R1/R2 gibt es also.
+  - **Abstieg ist das größere Problem für die Platzierung:** bis 21 % der Sohle (mit Schuh 30 %) hängt über der Kante, Fußneigung 7–10°. Beim Aufstieg gibt es dafür mehr Anstöße (2–3 pro Meter, ab nur 0,1–0,4).
+  - Tiefe Stufen (35 cm) helfen etwas: weniger Randüberstand (auf 11,5 statt 15,0 %, ab 15,1 statt 18,8 %).
+  - Der Schuh erhöht den Randüberstand um 3–4 Punkte (auf) und 7–10 Punkte (ab), wie erwartet vor allem durch die längere Ferse beim Abstieg.
+  - **Auffällig, noch ungeklärt:** L1 schafft beim Aufstieg auf keiner Höhe 6 Stufen (0 %), abwärts überall 100 %, ohne Stürze. Bei 15–18 cm hat L1 kaum Randüberstand und Anstöße, bleibt also wohl vor der ersten Stufe stehen. Vor einem Vergleich L1 gegen L3 per Video prüfen.
+- **Nächster Schritt laut Plan:** R1 (Strafe für Sohlenpunkte ohne Stütze) ab L3. M0 ist die Vergleichsbasis.
+
 ---
 
 ## Stand der Empfehlung (01.12., Auswertung A11 vom 24.11.)
@@ -247,7 +275,8 @@ Es gibt zwei Referenzen (Maßstab), je nach Aufgabe. Übersicht als Explosionsan
 
 ## Offene Punkte
 
-- Geplante Experimente zur Fußplatzierung auf Treppen (CD2): siehe [IDEEN_FUSSPLATZIERUNG.md](IDEEN_FUSSPLATZIERUNG.md).
+- Fußplatzierung auf Treppen (CD2): M0 gemessen (siehe oben), als Nächstes R1. Plan: [IDEEN_FUSSPLATZIERUNG.md](IDEEN_FUSSPLATZIERUNG.md).
+- L1 kommt in M0 beim Aufstieg keine 6 Stufen hoch: per Video prüfen.
 - ONNX-gegen-TorchScript-Vergleich der Deploy-Pakete (im Container fehlt `onnxruntime`).
 - Mehr Seeds für A11 und A8 (bisher je nur einer).
 - Gleichverteilung der Reibung ersetzen, z. B. 30 % der Roboter fest auf μ < 0,3, statt nur den Bereich zu erweitern (Lehre aus A9).
