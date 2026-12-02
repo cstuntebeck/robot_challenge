@@ -14,7 +14,7 @@ Bisher sehen unsere Lehrer-Policies (L1–L3) und Katyas Fußplaner ein **perfek
 | `submit_camera_heightmap.sh` | Slurm-Job für den Test, Ergebnisse nach `ergebnisse/<jobid>/` |
 | `hm_policy_cfg.py` | Env-Configs: L3 mit Kamera-Karte als Policy-Beobachtung (H1–H7) |
 | `kette_hm.sh`, `kette_hm2.sh` | Job-Ketten H0–H5 und (korrigiert) H0b, H1b, H6, H7 |
-| `hm_sim2sim.py`, `run_hm_sim2sim.sh`, `s2s_hm.sh` | Sim-to-Sim in MuJoCo mit Kamera-Karte: Strahlen per `mj_multiRay`, Treffer auf dem Roboter = verdeckt, sonst derselbe Rechenteil wie in Isaac |
+| `hm_sim2sim.py`, `run_hm_sim2sim.sh`, `s2s_hm.sh` | Sim-to-Sim in MuJoCo mit Kamera-Karte: Strahlen per `mj_ray` (nicht `mj_multiRay`: in MuJoCo 3.3.7 fehlerhaft), Treffer auf dem Roboter = verdeckt, sonst derselbe Rechenteil wie in Isaac |
 
 ## So funktioniert es
 

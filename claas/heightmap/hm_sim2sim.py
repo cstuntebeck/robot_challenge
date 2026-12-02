@@ -3,7 +3,7 @@
 Wie claas/sim2sim/g23_sim2sim.py (gleicher Testablauf, Armature 0,01, PD-Regler und
 Beobachtungen aus der deploy.yaml), zusaetzlich die Beobachtung `height_scan`:
   - D435 an torso_link, Lage und Strahlen aus camera_heightmap.MountParams (STL-Lage)
-  - Strahlen werden in MuJoCo geschnitten (mj_multiRay). Treffer auf dem Roboter selbst
+  - Strahlen werden in MuJoCo geschnitten (mj_ray je Strahl). Treffer auf dem Roboter selbst
     zaehlen als verdeckt (echte Eigenverdeckung statt der Kapseln aus Isaac)
   - Fehlermodell und Raster: genau der Code aus der Simulation (CameraHeightMap)
   - EDS-Raster 11 x 15, 10 Hz, Luecken = Boden unter dem tieferen Fuss (wie camera_height_scan)
@@ -41,17 +41,20 @@ OFFSET = 0.5
 
 
 def multi_ray(model, data, pnt, vecs):
-    """Alle Strahlen ab einem Punkt. Rueckgabe dist (inf = kein Treffer), geomid."""
+    """Alle Strahlen ab einem Punkt. Rueckgabe dist (inf = kein Treffer), geomid.
+
+    Bewusst mj_ray je Strahl statt mj_multiRay: mj_multiRay in MuJoCo 3.3.7 (Cluster) lieferte
+    fuer ~1/3 der Strahlen falsche Abstaende (Podest der Treppe "unsichtbar", Diagnose 02.12.).
+    """
     n = vecs.shape[0]
-    geomid = np.zeros(n, dtype=np.int32)
-    dist = np.zeros(n, dtype=np.float64)
-    flat = np.ascontiguousarray(vecs.reshape(-1), dtype=np.float64)
+    geomid = np.full(n, -1, dtype=np.int32)
+    dist = np.full(n, np.inf)
     p = np.ascontiguousarray(pnt, dtype=np.float64)
-    try:  # mujoco >= 3.3: mit normal
-        mujoco.mj_multiRay(model, data, p, flat, None, 1, -1, geomid, dist, None, n, 10.0)
-    except TypeError:
-        mujoco.mj_multiRay(model, data, p, flat, None, 1, -1, geomid, dist, n, 10.0)
-    dist[geomid < 0] = np.inf
+    g = np.zeros(1, dtype=np.int32)
+    for i in range(n):
+        dd = mujoco.mj_ray(model, data, p, np.ascontiguousarray(vecs[i], dtype=np.float64), None, 1, -1, g)
+        if dd >= 0:
+            dist[i], geomid[i] = dd, g[0]
     return dist, geomid
 
 
