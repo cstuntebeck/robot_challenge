@@ -219,9 +219,19 @@ Ergebnisse folgen.
 - **Frage:** Lernt der Lehrer besser, wenn der Critic zusätzlich Reibung, Masse und Fuß-Kontaktkräfte sieht (Vorlesung RL_v2, Folie 12)?
 - **Änderung (eine Variable):** nur die Critic-Beobachtung von L3 wächst um 9 Werte: Haftreibung je Fuß, Zusatzmasse, Kontaktkraft je Fuß (x, y, z). Policy, Rewards, Gelände und DR wie L3. Code: [`claas/critic_privilegiert/`](../claas/critic_privilegiert/README.md).
 - **Start:** L3 (`model_19995.pt`). Actor wird 1:1 geladen. Die neuen Critic-Eingänge werden mit Gewicht 0 angehängt, der Critic startet also mit der L3-Wertfunktion.
-- **Lauf:** Smoke-Test, dann 4000 Iterationen, dann Videos (Kette `claas/critic_privilegiert/kette_critic_priv.sh`).
-- **Ergebnis:** läuft.
-- **Kennzahlen zum Vergleich mit L3:** Sturzrate, Geschw.-Fehler, Dreh-Fehler, Geländestufe.
+- **Lauf:** Smoke-Test 9599212 (Laden geprüft: `critic.0.weight (512, 570) -> (512, 579)`), Training 9599213 (4000 It., 4,2 h auf phdgpu), Videos 9599214 (`runs/videos/p1_9599213_{StairsEasy,StairsMid,FlatPush}.mp4`).
+- **Ergebnis** (Mittel der letzten 100 Iterationen, beide auf Maximalstufe von DR und Befehlen):
+
+  | Kennzahl | L3 (It. 19995) | P1 (It. 23994) |
+  | --- | --- | --- |
+  | Sturzrate | 0,90 % | 0,71 % |
+  | Geschw.-Fehler [m/s] | 0,352 | 0,348 |
+  | Dreh-Fehler [rad/s] | 1,06 | 1,03 |
+  | Geländestufe | 4,47 | 4,49 |
+  | Value Loss | 0,026 | 0,023 |
+
+  Die frühe Phase ist nicht vergleichbar: L3 startete ab A8 (ohne Treppenerfahrung), P1 ab dem fertigen L3.
+- **Schluss:** Kein belastbarer Gewinn. Alle Unterschiede liegen unter der Schwelle von ~0,5 % Sturzrate bzw. ~0,05 m/s (ein Seed). Außerdem hatte P1 4000 Iterationen mehr. Die Wertfunktion war mit der exakten Höhenkarte offenbar schon gut genug. Reibung, Masse und Kontaktkräfte verbessern sie nur wenig (Value Loss −10 %). Für den Schüler ändert sich nichts, weil die Policy gleich bleibt. **Empfehlung:** L3 bleibt die Wahrnehmungs-Referenz. Ein privilegierter Critic lohnt sich eher bei stärkerer DR (z. B. Reibung < 0,3 wie bei A11), da dort die Reibung mehr erklärt.
 
 ---
 
