@@ -150,6 +150,35 @@ def main():
         pts, valid = hm.build(pt, qt)
         hm_state["pts"], hm_state["valid"] = pts[0].numpy(), valid[0].numpy()
 
+    def truth_heights(cells_w):
+        """Exakte Bodenhoehe je Zelle: Strahl senkrecht von oben, Roboter wird uebersprungen."""
+        out = np.full(len(cells_w), np.nan)
+        down = np.array([0.0, 0.0, -1.0])
+        gid = np.zeros(1, dtype=np.int32)
+        for i, (cx, cy) in enumerate(cells_w):
+            z0 = 5.0
+            for _ in range(4):
+                dd = mujoco.mj_ray(model, data, np.array([cx, cy, z0]), down, None, 1, -1, gid)
+                if dd < 0:
+                    break
+                if model.geom_bodyid[gid[0]] == 0:
+                    out[i] = z0 - dd
+                    break
+                z0 = z0 - dd - 1e-3
+        return out
+
+    def map_check(t):
+        """Karte gegen die exakte Hoehe (gleiche Zellen), fuer das Protokoll."""
+        pts, ok = hm_state["pts"], hm_state["valid"]
+        tr = truth_heights(pts[:, :2])
+        m = ok & np.isfinite(tr) & np.isfinite(pts[:, 2])
+        e = pts[m, 2] - tr[m]
+        return {"t": round(t, 2), "abdeckung": round(float(ok.mean()), 3),
+                "bias_m": round(float(e.mean()), 4) if e.size else None,
+                "rmse_m": round(float(np.sqrt((e ** 2).mean())), 4) if e.size else None,
+                "scan": np.round(height_scan(), 3).tolist(),
+                "wahr": np.round(np.nan_to_num(data.xpos[torso][2] - tr - OFFSET, nan=-9), 3).tolist()}
+
     def height_scan():
         z = data.xpos[torso][2]
         h = z - hm_state["pts"][:, 2] - OFFSET
@@ -200,7 +229,7 @@ def main():
         renderer = None
 
     targets = [q0.copy()] * 4
-    results, scan_log = [], []
+    results, scan_log, bahn, karten = [], [], [], []
     t, k_step, fell_at = 0.0, 0, None
     pushes = [] if stairs_h > 0 else list(s2s.PUSH_TIMES)
     t_start = time.time()
@@ -234,10 +263,20 @@ def main():
             wz_meas.append(data.qvel[5])
             heights.append(data.qpos[2])
             grav_z = s2s.quat_rotate_inverse(data.qpos[3:7], np.array([0.0, 0.0, -1.0]))[2]
-            if fell_at is None and (data.qpos[2] - _ground_under(data, stairs_h) < 0.45 or grav_z > -0.6):
+            # Sturz: Becken weniger als 0,35 m ueber dem tieferen Fuss oder stark gekippt
+            # (frueher Beckenhoehe ueber x-Bodenschaetzung: Fehlalarm neben der Treppe)
+            foot_z = min(data.xpos[f][2] for f in feet)
+            if fell_at is None and (data.qpos[2] - foot_z < 0.35 or grav_z > -0.6):
                 fell_at = round(t, 2)
             if k_step % 25 == 0:
                 scan_log.append({"t": round(t, 2), "abdeckung": round(float(hm_state["valid"].mean()), 3)})
+                quat = data.qpos[3:7]
+                yaw = math.atan2(2 * (quat[0] * quat[3] + quat[1] * quat[2]), 1 - 2 * (quat[2] ** 2 + quat[3] ** 2))
+                bahn.append({"t": round(t, 2), "x": round(float(data.qpos[0]), 3), "y": round(float(data.qpos[1]), 3),
+                             "z": round(float(data.qpos[2]), 3), "fuss_z": round(float(foot_z), 3),
+                             "gier_grad": round(math.degrees(yaw), 1)})
+            if k_step % 50 == 0 and stairs_h > 0 or k_step % 250 == 0:
+                karten.append(map_check(t))
             if renderer is not None and len(frames) < 60 * 30 and k_step % 2 == 0:
                 renderer.update_scene(data, camera=cam)
                 frames.append(renderer.render())
@@ -259,12 +298,19 @@ def main():
            "gestuerzt_bei_s": fell_at, "dauer_s": round(t, 2), "abschnitte": results,
            "treppe_m": stairs_h, "x_ende_m": round(float(data.qpos[0]), 2),
            "bild_mittel": bild,
+           "karte_gegen_wahr": {"bias_m": _mean([c["bias_m"] for c in karten]),
+                                "rmse_m": _mean([c["rmse_m"] for c in karten])},
+           "bahn": bahn, "karten": karten, "karte_raster": [hm.ny, hm.nx],
            "karte_abdeckung_mittel": round(float(np.mean([s["abdeckung"] for s in scan_log])), 3) if scan_log else None,
            "rechenzeit_s": round(time.time() - t_start, 1)}
     os.makedirs(f"{BASE}/runs/sim2sim", exist_ok=True)
     json.dump(out, open(f"{BASE}/runs/sim2sim/{tag}.json", "w"), indent=2, ensure_ascii=False)
     print("ERGEBNIS", json.dumps({k: out[k] for k in ("gestuerzt_bei_s", "dauer_s", "x_ende_m",
-                                                     "karte_abdeckung_mittel", "bild_mittel")}), flush=True)
+                                                     "karte_abdeckung_mittel", "bild_mittel", "karte_gegen_wahr")}), flush=True)
+    for b in bahn[::2]:
+        print("BAHN", json.dumps(b))
+    for c in karten:
+        print("KARTE", json.dumps({k: c[k] for k in ("t", "abdeckung", "bias_m", "rmse_m")}))
     if frames:
         try:
             import imageio.v2 as imageio
@@ -277,21 +323,9 @@ def main():
             print("Video konnte nicht geschrieben werden:", repr(e))
 
 
-def _ground_under(data, stairs_h):
-    """Bodenhoehe unter dem Becken (Treppe), damit "gestuerzt" auch oben auf dem Podest stimmt."""
-    if stairs_h <= 0:
-        return 0.0
-    x = data.qpos[0]
-    n_st, tread, x0, plat = 6, 0.30, 1.5, 1.5
-    if x < x0:
-        return 0.0
-    if x < x0 + n_st * tread:
-        return (int((x - x0) / tread) + 1) * stairs_h
-    xd = x0 + n_st * tread + plat
-    if x < xd:
-        return n_st * stairs_h
-    i = int((x - xd) / tread) + 1
-    return max(0.0, (n_st - i) * stairs_h) if i < n_st else 0.0
+def _mean(v):
+    v = [x for x in v if x is not None]
+    return round(float(np.mean(v)), 4) if v else None
 
 
 if __name__ == "__main__":
