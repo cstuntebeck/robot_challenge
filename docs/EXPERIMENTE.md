@@ -212,7 +212,17 @@ Ergebnisse folgen.
   - H0b (Karte mit STL-Lage): ideal RMSE 0,9 cm, realistisch 3,4 cm. Kamera 1,02 m über Grund.
   - Ohne Nachtraining kostet die Kamera L3 etwa 5 Punkte; nach 4000 Iterationen ist der Abstand weg.
   - Videos (Treppe mittel): `runs/videos/hm_H2_9590218_StairsMid.mp4`, `runs/videos/hm_H6_9595958_StairsMid.mp4`.
-- **Sim-to-Sim:** `claas/heightmap/hm_sim2sim.py` (MuJoCo, Kamera-Strahlen per `mj_multiRay`), Reihe `s2s_hm.sh` für H6. Ergebnis folgt.
+- **Sim-to-Sim H6 (MuJoCo, 02.12.):** `claas/heightmap/hm_sim2sim.py`, Kamera-Strahlen per `mj_ray` (`mj_multiRay` liefert in MuJoCo 3.3.7 falsche Abstände; erste Treppenläufe damit ungültig). Sturz = Becken weniger als 0,35 m über dem tieferen Fuß oder stark gekippt.
+
+  | Lauf | Job | Ergebnis | Karte gegen Wahrheit (Bias / RMSE) |
+  |---|---|---|---|
+  | eben, 30-s-Ablauf, realistisch | 9609265 | kein Sturz, 7,8 m, Befehle gut gefolgt | −2,2 / 2,3 cm |
+  | Treppe 6×10 cm, ideal | 9609264 | kein Sturz, geradeaus 8,4 m, ganz hoch und wieder runter | 0,2 / 1,0 cm |
+  | Treppe 6×10 cm, realistisch | 9609262 | hoch bis ca. 5. Stufe, dreht dabei bis 48° weg, **Sturz bei 15,8 s** | 0 / 5,0 cm (auf der Treppe 10–17 cm) |
+  | Treppe 6×15 cm, realistisch | 9609263 | kein Sturz, kommt auf ca. 50 cm, dreht dann 100° weg und läuft an der Treppe entlang | −0,6 / 3,6 cm (auf der Treppe 15–19 cm) |
+
+  - Mit idealer Kamera überträgt H6 auch auf der Treppe. Mit realistischen Fehlern ist die Karte auf den Stufen kaum verschoben (Bias ≈ 0), aber verrauscht (RMSE 10–19 cm, Stufenkanten verschmiert). Die Policy driftet dann seitlich weg.
+  - Nächster Schritt: prüfen, ob das Fehlermodell im MuJoCo-Lauf auf Stufen stärker streut als in Isaac (in Isaac H0b: 3,4 cm über alles Gelände).
 
 ### P1: Critic mit privilegierten Infos (01.12., Claas)
 
