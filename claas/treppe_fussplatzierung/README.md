@@ -41,3 +41,12 @@ Schuhmaße aus dem Umriss auf A4 (01.12.): Länge ~23,9 cm, Breite Ballen ~9,8 c
 ## Stand
 
 02.12.2026: auf dem Cluster gelaufen (Kurztest 9599154, voll 9604502, 10 min für L3 + L1). Ergebnis in [docs/EXPERIMENTE.md](../../docs/EXPERIMENTE.md), Abschnitt M0. Hinweis: Mit `--seconds 10` endet noch keine Episode, Sturzrate und Treppenerfolg bleiben dann leer.
+
+## R1: Strafe für Sohlenpunkte ohne Stütze (02.12.)
+
+Erstes Training aus dem Ideenpapier. **Eine Variable gegenüber L3:** neuer Reward-Term `sohle_ohne_stuetze` (Gewicht −1,0) in [`r1_cfg.py`](r1_cfg.py). Er zählt je Fuß mit Bodenkontakt (> 10 N) den Anteil der 9 Sohlenpunkte, unter denen der Boden mehr als 1,5 cm tiefer liegt (dieselbe Definition wie der Randüberstand in M0). Die Bodenhöhe kommt per Raycast aus dem echten Gelände, ist also privilegiert. Die Policy sieht nichts Neues.
+
+- Task: `Unitree-G1-Claas-23-R1-Stuetze`. Actor und Critic sind so groß wie bei L3: Der L3-Checkpoint lädt 1:1, und die L3-Play-Tasks (`Unitree-G1-Claas-23-TeacherEds-Play-*`) passen auch für R1-Checkpoints.
+- Start: L3 `model_19995.pt`, 4000 Iterationen, 4096 Roboter.
+- Kette: `bash /bigwork/nhkbrc2a/isaac/claas/treppe_fussplatzierung/kette_r1.sh` = Smoke-Test (64 Roboter, 5 It.) → Training → Videos StairsEasy/Mid/FlatPush → M0 auf dem letzten R1-Checkpoint (`TRAIN_JOB=<id>`). Job-IDs in `ergebnisse/r1_jobs.env`.
+- Vergleich: M0 von R1 gegen M0 von L3 (Job 9604502). Erwartung: weniger Randüberstand vor allem beim Abstieg, Sturzrate und Treppenerfolg nicht schlechter. Im Trainingslog zusätzlich `Episode_Reward/sohle_ohne_stuetze`.

@@ -11,13 +11,21 @@
 #SBATCH --output=/bigwork/nhkbrc2a/isaac/logs/slurm_claas_m0_fussplatzierung_%j.out
 # M0 Fussplatzierung (Claas, 01.12.2026): misst ohne Training, wo L3 und L1 auf Treppen die Fuesse hinsetzen.
 # Braucht keine RT-Kerne (keine Kamera). Ergebnisse: runs/claas/treppe_fussplatzierung/<jobid>/m0_<L3|L1>.json
-# Parameter (--export): POLICIES ("L3 L1"), CKPT_L3, CKPT_L1, NUM_ENVS (96), SIM_SECONDS (120), EXTRA
+# Parameter (--export): POLICIES ("L3 L1"), CKPT_L3, CKPT_L1, TRAIN_JOB (ersetzt CKPT_L3), NUM_ENVS (96), SIM_SECONDS (120), EXTRA
 set -u
 BASE=/bigwork/nhkbrc2a/isaac
 POLICIES=${POLICIES:-L3 L1}
 # Checkpoints laut runs/claas/g23_jobs.env (L3CK, L1CK)
 CKPT_L3=${CKPT_L3:-$BASE/runs/logs/rsl_rl/unitree_g1_claas_23_teachereds/2026-11-23_18-39-15/model_19995.pt}
 CKPT_L1=${CKPT_L1:-$BASE/runs/logs/rsl_rl/unitree_g1_claas_23_teacher/2026-11-19_22-45-10/model_9998.pt}
+# TRAIN_JOB gesetzt (z. B. R1-Training): letzter Checkpoint dieses Laufs statt L3 (Policy-Typ L3 = EDS-Karte)
+TRAIN_JOB=${TRAIN_JOB:-}
+if [ -n "$TRAIN_JOB" ]; then
+  source "$BASE/scripts/job_result.sh"
+  RD=$(job_run_dir "$BASE/logs/slurm_claas_ms_${TRAIN_JOB}.out")
+  CKPT_L3=$(job_last_checkpoint "$RD")
+  [ -n "$CKPT_L3" ] || { echo "FEHLER: kein Checkpoint fuer Job $TRAIN_JOB"; exit 2; }
+fi
 NUM_ENVS=${NUM_ENVS:-96}
 SIM_SECONDS=${SIM_SECONDS:-120}
 EXTRA=${EXTRA:-}

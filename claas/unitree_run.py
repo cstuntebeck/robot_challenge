@@ -107,6 +107,8 @@ TASKS = {
     "Unitree-G1-Claas-23-CriticPriv-Play-StairsEasy": (f"{PC}:CriticPrivPlayStairsEasyCfg", f"{PC}:CriticPrivPlayStairsEasyCfg"),
     "Unitree-G1-Claas-23-CriticPriv-Play-StairsMid": (f"{PC}:CriticPrivPlayStairsMidCfg", f"{PC}:CriticPrivPlayStairsMidCfg"),
     "Unitree-G1-Claas-23-CriticPriv-Play-FlatPush": (f"{PC}:CriticPrivPlayFlatPushCfg", f"{PC}:CriticPrivPlayFlatPushCfg"),
+    # --- R1 Fussplatzierung (02.12., claas/treppe_fussplatzierung/r1_cfg.py): L3 + Strafe fuer Sohlenpunkte ohne Stuetze ---
+    "Unitree-G1-Claas-23-R1-Stuetze": ("claas.treppe_fussplatzierung.r1_cfg:R1StuetzeEnvCfg", "cpr.claas_g1_23dof_eds:G23TeacherEdsPlayStairsMidCfg"),
     # Video-Szenarien 29 DoF (jeder Checkpoint aus B1/B2/B3/C passt in jede davon)
     "Unitree-G1-Claas-MS-Play-StairsEasy": (f"{MS}:MsPlayStairsEasyCfg", f"{MS}:MsPlayStairsEasyCfg"),
     "Unitree-G1-Claas-MS-Play-StairsMid": (f"{MS}:MsPlayStairsMidCfg", f"{MS}:MsPlayStairsMidCfg"),
