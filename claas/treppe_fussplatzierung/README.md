@@ -40,4 +40,4 @@ Schuhmaße aus dem Umriss auf A4 (01.12.): Länge ~23,9 cm, Breite Ballen ~9,8 c
 
 ## Stand
 
-01.12.2026: geschrieben, **noch nicht auf dem Cluster getestet**. Erste Ausführung zuerst mit `--export=ALL,SIM_SECONDS=10,POLICIES=L3` prüfen.
+02.12.2026: auf dem Cluster gelaufen (Kurztest 9599154, voll 9604502, 10 min für L3 + L1). Ergebnis in [docs/EXPERIMENTE.md](../../docs/EXPERIMENTE.md), Abschnitt M0. Hinweis: Mit `--seconds 10` endet noch keine Episode, Sturzrate und Treppenerfolg bleiben dann leer.
