@@ -238,6 +238,17 @@ Ergebnisse folgen.
   - Montage- und Skalenfehler ändern den Zufallsstrom nicht (werden immer gezogen). Ohne Montagefehler ist die Drift weg, ohne Skalenfehler bleibt sie. Odometrie, z-Versatz, Lage und fliegende Pixel ändern beim Abschalten den Zufallsstrom und sind deshalb nicht eindeutig. **Befund:** Der pro Episode gezogene Montagefehler der Kamera (bis ca. 2°, 1 cm) lässt H6 auf der Treppe langsam wegdrehen (Richtung je nach Seed). Sturz nur, wenn es dabei über die Seitenkante geht.
   - **Gegenprobe v4 mit Kurshalten** wie ein Bediener (`S2S_HEADING=1`: bei Befehl Drehen = 0 wird wz = −1 · Gier gegeben, höchstens 0,5 rad/s; Reihe `s2s_hm_v4.sh`, Jobs 9620330–35, alle Fehler an): **6 von 6 ohne Sturz, jeweils ganz hoch und wieder runter.** 10 cm, Seeds 0–3: Gier höchstens 4°, 8,2–8,4 m, Karte 1,6–2,5 cm RMSE. 15 cm, Seeds 0–1: Gier höchstens 14° (kurz an den Kanten), 7,7–8,1 m, Karte 2,8–3,0 cm.
   - **Fazit:** H6 mit realistischer Kamera überträgt nach MuJoCo, auch auf 15-cm-Treppen. Die Drift durch den Montagefehler ist langsam und lässt sich mit Kurskorrektur (Joystick oder Kursregler) ausgleichen. Auf dem echten Roboter die Kamera-Lage kalibrieren und einen Kursregler vorsehen.
+- **H8 (03.12.): H6 mit stärkerem Kamera-Fehlermodell weitertrainiert.** `HM_ERR_PROFIL=robust`: Montagefehler 2 cm / 3° (statt 1 cm / 1°), IMU-Lage 0,6°, 2 Bilder Latenz, sonst wie H6. 3000 It. ab H6 (`model_23994.pt`), Job 9622511, Video 9622512 (`runs/videos/hm_H8_9622511_StairsMid.mp4`). Training: time_out 98,7 %, Geländestufe 4,5 (H6: 99,0 % / 4,5).
+  - **MuJoCo ohne Kurskorrektur** (`s2s_hm_v5.sh`, Fehlermodell realistisch wie H6, Treppe 6 Stufen, Seeds 0–3; H6 Jobs 9622514–21, H8 Jobs 9627459–66):
+
+    | Treppe | Policy | ganz oben | Gier max. | Sturz |
+    |---|---|---|---|---|
+    | 10 cm | H6 | 4/4 | 98 / 22 / 13 / 31° | 0/4 |
+    | 10 cm | H8 | 4/4 | 90 / 15 / 15 / 9° | 1/4 (Seed 0 bei 15 s, nach 90° Drehung) |
+    | 15 cm | H6 | **0/4** | 100 / 75 / 159 / 85° | 0/4 |
+    | 15 cm | H8 | **4/4** | 30 / 15 / 12 / 34° | 0/4 |
+
+  - H8 dreht deutlich weniger weg und schafft die 15-cm-Treppe ohne Kurskorrektur in allen 4 Fahrten (H6: keine). Seed 0 (ungünstigster Montagefehler) dreht bei 10 cm weiter weg; H8 stürzt dort, H6 nicht. Ein Kursregler bleibt sinnvoll.
 
 ### P1: Critic mit privilegierten Infos (01.12., Claas)
 
