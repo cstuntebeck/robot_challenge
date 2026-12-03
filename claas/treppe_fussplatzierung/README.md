@@ -50,3 +50,10 @@ Erstes Training aus dem Ideenpapier. **Eine Variable gegenüber L3:** neuer Rewa
 - Start: L3 `model_19995.pt`, 4000 Iterationen, 4096 Roboter.
 - Kette: `bash /bigwork/nhkbrc2a/isaac/claas/treppe_fussplatzierung/kette_r1.sh` = Smoke-Test (64 Roboter, 5 It.) → Training → Videos StairsEasy/Mid/FlatPush → M0 auf dem letzten R1-Checkpoint (`TRAIN_JOB=<id>`). Job-IDs in `ergebnisse/r1_jobs.env`.
 - Vergleich: M0 von R1 gegen M0 von L3 (Job 9604502). Erwartung: weniger Randüberstand vor allem beim Abstieg, Sturzrate und Treppenerfolg nicht schlechter. Im Trainingslog zusätzlich `Episode_Reward/sohle_ohne_stuetze`.
+
+## R4: Strafe fürs Anstoßen (03.12.)
+
+Start ist **R1** (Job 9609395, letzter Checkpoint), weil R1 die Platzierung verbessert hat, aber beim Aufstieg mehr anstößt. **Eine Variable gegenüber R1:** Reward-Term `fuss_anstossen` (Gewicht −1,0) in [`r4_cfg.py`](r4_cfg.py). Ein Fuß zählt als angestoßen, wenn die waagerechte Kontaktkraft mehr als doppelt so groß ist wie die senkrechte und über 20 N liegt (wie `feet_stumble` in legged_gym und wie die Kennzahl „Anstöße“ in M0).
+
+- Task: `Unitree-G1-Claas-23-R4-Anstossen`, Kette: `bash /bigwork/nhkbrc2a/isaac/claas/treppe_fussplatzierung/kette_r4.sh` (Smoke → 4000 It. → Videos → M0). Job-IDs in `ergebnisse/r4_jobs.env`.
+- Erwartung: weniger Anstöße beim Aufstieg und mehr Treppenerfolg bei 15–18 cm als R1, Randüberstand bleibt auf R1-Niveau.
