@@ -271,6 +271,41 @@ Ergebnisse folgen.
   - **Auffällig, noch ungeklärt:** L1 schafft beim Aufstieg auf keiner Höhe 6 Stufen (0 %), abwärts überall 100 %, ohne Stürze. Bei 15–18 cm hat L1 kaum Randüberstand und Anstöße, bleibt also wohl vor der ersten Stufe stehen. Vor einem Vergleich L1 gegen L3 per Video prüfen.
 - **Nächster Schritt laut Plan:** R1 (Strafe für Sohlenpunkte ohne Stütze) ab L3. M0 ist die Vergleichsbasis.
 
+### R1: Strafe für Sohlenpunkte ohne Stütze (02./03.12., Claas)
+
+- **Frage:** Setzt L3 den Fuß sauberer auf die Stufe, wenn Sohlenpunkte ohne Stütze bestraft werden?
+- **Änderung (eine Variable):** neuer Reward-Term `sohle_ohne_stuetze`, Gewicht −1,0. Er misst je Fuß mit Kontakt den Anteil der 9 Sohlenpunkte, unter denen der Boden mehr als 1,5 cm tiefer liegt. Das ist dieselbe Definition wie der Randüberstand in M0. Code: [`claas/treppe_fussplatzierung/r1_cfg.py`](../claas/treppe_fussplatzierung/r1_cfg.py).
+- **Start:** L3 (`model_19995.pt`), 4000 Iterationen, 4096 Roboter, 3:49 h. Jobs: Smoke 9609394, Training 9609395, M0 9609397, Video 9620014 (der erste Videojob 9609396 brach mit NODE_FAIL ab).
+- **Training** (Mittel der letzten 100 Iterationen):
+
+  | Kennzahl | L3 (It. 19995) | R1 (It. 23994) |
+  | --- | --- | --- |
+  | Sturzrate | 0,90 % | 0,91 % |
+  | Geschw.-Fehler [m/s] | 0,352 | 0,352 |
+  | Dreh-Fehler [rad/s] | 1,06 | 1,08 |
+  | Geländestufe | 4,47 | 4,50 |
+  | `sohle_ohne_stuetze` (je Schritt, gewichtet) | – | −0,12 am Anfang → −0,08 |
+
+- **M0 auf R1 gegen M0 auf L3** (Mittel über die Stufentiefen):
+
+  | Richtung, Höhe | Erfolg L3 → R1 | Randüberstand L3 → R1 | mit Schuh L3 → R1 | Mittenabw. L3 → R1 | Neigung L3 → R1 | Anstöße/m L3 → R1 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | auf 8 cm | 100 → 100 % | 6,7 → 5,4 % | 9,5 → 7,0 % | 6,8 → 6,5 cm | 2,9 → 2,3° | 2,3 → 2,4 |
+  | auf 12 cm | 97 → 99 % | 14,1 → 7,3 % | 17,9 → 9,3 % | 6,7 → 6,5 cm | 5,0 → 2,8° | 2,8 → 3,1 |
+  | auf 15 cm | 67 → 42 % | 15,6 → 8,1 % | 19,6 → 10,1 % | 6,8 → 6,4 cm | 5,3 → 2,9° | 2,6 → 3,3 |
+  | auf 18 cm | 3 → 0 % | 16,0 → 9,1 % | 20,1 → 11,1 % | 6,3 → 6,0 cm | 5,4 → 3,1° | 2,3 → 3,4 |
+  | ab 8 cm | 100 → 100 % | 12,4 → 7,8 % | 19,1 → 14,4 % | 9,2 → 8,2 cm | 7,3 → 7,7° | 0,1 → 0,1 |
+  | ab 12 cm | 100 → 100 % | 17,1 → 14,3 % | 25,7 → 22,3 % | 9,0 → 7,7 cm | 8,3 → 8,7° | 0,1 → 0,4 |
+  | ab 15 cm | 100 → 100 % | 19,3 → 15,6 % | 28,5 → 23,4 % | 8,9 → 7,6 cm | 9,2 → 9,7° | 0,2 → 0,6 |
+  | ab 18 cm | 100 → 90 % | 20,7 → 17,3 % | 30,3 → 25,1 % | 8,3 → 7,6 cm | 10,0 → 9,2° | 0,4 → 0,7 |
+
+  Weiter keine Stürze in M0. Die Aufsetzkraft steigt von 1,3 auf 1,5–1,6 Gewichtskräfte.
+- **Schluss:**
+  - **R1 wirkt auf die Platzierung.** Beim Aufstieg halbiert sich der Randüberstand fast (13,1 → 7,5 %, mit Schuh 16,8 → 9,4 %), der Fuß liegt flacher (4,7 → 2,8°). Beim Abstieg sinkt er um ein Fünftel (17,4 → 13,7 %, mit Schuh 25,9 → 21,3 %). Die Mittenabweichung wird nur wenig kleiner (ab 8,9 → 7,8 cm).
+  - **Preis:** Bei 15 cm kommt R1 seltener 6 Stufen hoch (67 → 42 %), bei 18 cm abwärts bleibt es manchmal stehen (100 → 90 %). Etwas mehr Anstöße und härteres Aufsetzen. Die Trainingskennzahlen (Sturzrate, Tracking, Geländestufe) bleiben gleich.
+  - Ein Seed. L3 hätte in 4000 weiteren Iterationen auch ohne R1 weitergelernt. Der Effekt beim Randüberstand ist aber groß genug, dass ein Kontrolllauf nur bei Bedarf nötig ist.
+  - **Empfehlung:** R1 als neuen Startpunkt für R4 (Anstoßen) nehmen. R4 zielt genau auf die gestiegenen Anstöße und das Hängenbleiben an der Setzstufe.
+
 ---
 
 ## Stand der Empfehlung (01.12., Auswertung A11 vom 24.11.)
@@ -285,7 +320,7 @@ Es gibt zwei Referenzen (Maßstab), je nach Aufgabe. Übersicht als Explosionsan
 
 ## Offene Punkte
 
-- Fußplatzierung auf Treppen (CD2): M0 gemessen (siehe oben), als Nächstes R1. Plan: [IDEEN_FUSSPLATZIERUNG.md](IDEEN_FUSSPLATZIERUNG.md).
+- Fußplatzierung auf Treppen (CD2): M0 und R1 fertig (siehe oben), als Nächstes R4 ab R1. Plan: [IDEEN_FUSSPLATZIERUNG.md](IDEEN_FUSSPLATZIERUNG.md).
 - L1 kommt in M0 beim Aufstieg keine 6 Stufen hoch: per Video prüfen.
 - ONNX-gegen-TorchScript-Vergleich der Deploy-Pakete (im Container fehlt `onnxruntime`).
 - Mehr Seeds für A11 und A8 (bisher je nur einer).

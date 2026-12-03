@@ -91,7 +91,7 @@ Dazu wie bisher Sturzrate, `error_vel_xy`, `error_vel_yaw`, Terrain-Level. MuJoC
 ## Reihenfolge bis CD2
 
 1. **M0** Basis L3 und L1 messen (ein Auswertejob). **Erledigt 02.12., Job 9604502**, Ergebnis in [EXPERIMENTE.md](EXPERIMENTE.md).
-2. **R1** Stützanteil.
+2. **R1** Stützanteil. **Erledigt 03.12., Job 9609395:** Randüberstand auf −43 %, ab −21 %, aber weniger Vorankommen bei 15–18 cm. Neuer Startpunkt für R4. Details in [EXPERIMENTE.md](EXPERIMENTE.md).
 3. **R4** Anstoßen.
 4. **O1** feineres Raster (Ergebnis auch für die Kamera-Heightmap relevant).
 5. **C1** Stufentiefe zufällig (Pflicht vor dem Realtest).
