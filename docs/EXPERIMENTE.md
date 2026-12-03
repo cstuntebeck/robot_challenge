@@ -236,7 +236,8 @@ Ergebnisse folgen.
     | Treppe 6 m breit | nein | 56° | oben stecken, 4,8 m |
 
   - Montage- und Skalenfehler ändern den Zufallsstrom nicht (werden immer gezogen). Ohne Montagefehler ist die Drift weg, ohne Skalenfehler bleibt sie. Odometrie, z-Versatz, Lage und fliegende Pixel ändern beim Abschalten den Zufallsstrom und sind deshalb nicht eindeutig. **Befund:** Der pro Episode gezogene Montagefehler der Kamera (bis ca. 2°, 1 cm) lässt H6 auf der Treppe langsam wegdrehen (Richtung je nach Seed). Sturz nur, wenn es dabei über die Seitenkante geht.
-  - Gegenprobe mit Kurshalten wie ein Bediener (`S2S_HEADING=1`, Reihe `s2s_hm_v4.sh`, Jobs 9620330–35) läuft, Auswertung folgt.
+  - **Gegenprobe v4 mit Kurshalten** wie ein Bediener (`S2S_HEADING=1`: bei Befehl Drehen = 0 wird wz = −1 · Gier gegeben, höchstens 0,5 rad/s; Reihe `s2s_hm_v4.sh`, Jobs 9620330–35, alle Fehler an): **6 von 6 ohne Sturz, jeweils ganz hoch und wieder runter.** 10 cm, Seeds 0–3: Gier höchstens 4°, 8,2–8,4 m, Karte 1,6–2,5 cm RMSE. 15 cm, Seeds 0–1: Gier höchstens 14° (kurz an den Kanten), 7,7–8,1 m, Karte 2,8–3,0 cm.
+  - **Fazit:** H6 mit realistischer Kamera überträgt nach MuJoCo, auch auf 15-cm-Treppen. Die Drift durch den Montagefehler ist langsam und lässt sich mit Kurskorrektur (Joystick oder Kursregler) ausgleichen. Auf dem echten Roboter die Kamera-Lage kalibrieren und einen Kursregler vorsehen.
 
 ### P1: Critic mit privilegierten Infos (01.12., Claas)
 
