@@ -222,7 +222,21 @@ Ergebnisse folgen.
   | Treppe 6×15 cm, realistisch | 9609263 | kein Sturz, kommt auf ca. 50 cm, dreht dann 100° weg und läuft an der Treppe entlang | −0,6 / 3,6 cm (auf der Treppe 15–19 cm) |
 
   - Mit idealer Kamera überträgt H6 auch auf der Treppe. Mit realistischen Fehlern ist die Karte auf den Stufen kaum verschoben (Bias ≈ 0), aber verrauscht (RMSE 10–19 cm, Stufenkanten verschmiert). Die Policy driftet dann seitlich weg.
-  - Nächster Schritt: prüfen, ob das Fehlermodell im MuJoCo-Lauf auf Stufen stärker streut als in Isaac (in Isaac H0b: 3,4 cm über alles Gelände).
+  - **Fehlermodell geprüft (03.12.):** Roboter ohne Policy die Treppe hochgeschoben (`s2s_fehlerquellen.py`): Karte 2,5 cm RMSE auf 10-cm-Stufen, 3,2 cm auf 15 cm, ideal 1,4 cm. Also wie in Isaac. Die 10–19 cm oben entstehen erst, wenn der Roboter weggedreht ist und die Karte über der Seitenkante der nur 3 m breiten Treppe liegt (50-cm-Absatz). Zu Beginn der Drift lag der Kartenfehler bei 2 cm.
+  - **Reihe v3 (Treppe 10 cm, je eine Fehlerquelle aus, Jobs 9620040–49):**
+
+    | Lauf | Sturz | Gier max. | Ergebnis |
+    |---|---|---|---|
+    | Seed 0 (v2) | 15,8 s | 48° | an der Seitenkante gestürzt |
+    | Seed 1 / 2 / 3 | nein | −23° / −9° / 29° | hoch und wieder runter, 7,1–8,4 m |
+    | ohne Montagefehler | nein | 7° | sauber hoch und runter, 8,4 m |
+    | ohne Skalenfehler | nein | 40° | oben stecken, 4,4 m |
+    | ohne Odometrie / z-Versatz | nein | 7° / 10° | sauber, 8,6 / 8,3 m |
+    | ohne IMU-Lage / fliegende Pixel | nein | 29° / 29° | oben stecken, 5,9 / 5,7 m |
+    | Treppe 6 m breit | nein | 56° | oben stecken, 4,8 m |
+
+  - Montage- und Skalenfehler ändern den Zufallsstrom nicht (werden immer gezogen). Ohne Montagefehler ist die Drift weg, ohne Skalenfehler bleibt sie. Odometrie, z-Versatz, Lage und fliegende Pixel ändern beim Abschalten den Zufallsstrom und sind deshalb nicht eindeutig. **Befund:** Der pro Episode gezogene Montagefehler der Kamera (bis ca. 2°, 1 cm) lässt H6 auf der Treppe langsam wegdrehen (Richtung je nach Seed). Sturz nur, wenn es dabei über die Seitenkante geht.
+  - Gegenprobe mit Kurshalten wie ein Bediener (`S2S_HEADING=1`, Reihe `s2s_hm_v4.sh`, Jobs 9620330–35) läuft, Auswertung folgt.
 
 ### P1: Critic mit privilegierten Infos (01.12., Claas)
 
