@@ -12,7 +12,9 @@ Beobachtungen aus der deploy.yaml), zusaetzlich die Beobachtung `height_scan`:
     Umgebung: S2S_STAIRS=<Stufenhoehe m> (Treppe), S2S_HM_ERR=ideal|real (Standard real),
               S2S_XML=<MJCF> (sonst unitree_ros auf dem Cluster), S2S_SEED=<Zufall Fehlermodell>,
               S2S_HM_OFF=<Quellen mit + getrennt, z. B. montage+odometrie> (einzelne Fehler aus,
-              Namen siehe FEHLERQUELLEN), S2S_STAIRS_W=<halbe Treppenbreite m, Standard 1,5>
+              Namen siehe FEHLERQUELLEN), S2S_STAIRS_W=<halbe Treppenbreite m, Standard 1,5>,
+              S2S_HEADING=<k> (Kurs halten wie ein Bediener: bei Befehl wz = 0 wird
+              wz = clip(-k * Gier, +-0,5 rad/s) gegeben; 0 = aus, Standard)
 Ausgabe: runs/sim2sim/<tag>.json, runs/videos/sim2sim_<tag>.mp4
 """
 
@@ -248,6 +250,7 @@ def main():
         renderer = None
 
     targets = [q0.copy()] * 4
+    heading_k = float(os.environ.get("S2S_HEADING", "0") or 0)
     results, scan_log, bahn, karten = [], [], [], []
     t, k_step, fell_at = 0.0, 0, None
     pushes = [] if stairs_h > 0 else list(s2s.PUSH_TIMES)
@@ -258,6 +261,10 @@ def main():
         for _ in range(int(round(dur / step_dt))):
             if k_step % EDS_MAP.period_steps == 0:
                 update_map(k_step)
+            if heading_k > 0 and wz == 0.0:
+                qq = data.qpos[3:7]
+                yaw_now = math.atan2(2 * (qq[0] * qq[3] + qq[1] * qq[2]), 1 - 2 * (qq[2] ** 2 + qq[3] ** 2))
+                cmd = (vx, vy, float(np.clip(-heading_k * yaw_now, -0.5, 0.5)))
             obs = build_obs(cmd)
             if k_step == 0:
                 print(f"Beobachtung {obs.shape[0]} Werte")
@@ -312,7 +319,7 @@ def main():
     bild = {key: round(float(np.mean([i[key] for i in infos if key in i])), 4)
             for key in infos[-1] if key != "rays"} if infos else {}
     out = {"tag": tag, "policy": policy_path, "deploy": deploy_path, "mujoco": mujoco.__version__,
-           "kamera_fehler": "ideal" if err.flying_prob == 0 else "realistisch", "fehler_aus": off,
+           "kamera_fehler": "ideal" if err.flying_prob == 0 else "realistisch", "fehler_aus": off, "kurs_halten_k": heading_k,
            "kamera_ursprung_torso_m": np.round(origin_l, 4).tolist(),
            "gestuerzt_bei_s": fell_at, "dauer_s": round(t, 2), "abschnitte": results,
            "treppe_m": stairs_h, "x_ende_m": round(float(data.qpos[0]), 2),
