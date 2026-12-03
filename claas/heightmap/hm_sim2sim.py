@@ -10,10 +10,13 @@ Beobachtungen aus der deploy.yaml), zusaetzlich die Beobachtung `height_scan`:
 
     bash claas/heightmap/run_hm_sim2sim.sh <policy.pt> <deploy.yaml> <tag>
     Umgebung: S2S_STAIRS=<Stufenhoehe m> (Treppe), S2S_HM_ERR=ideal|real (Standard real),
-              S2S_XML=<MJCF> (sonst unitree_ros auf dem Cluster)
+              S2S_XML=<MJCF> (sonst unitree_ros auf dem Cluster), S2S_SEED=<Zufall Fehlermodell>,
+              S2S_HM_OFF=<Quellen mit + getrennt, z. B. montage+odometrie> (einzelne Fehler aus,
+              Namen siehe FEHLERQUELLEN), S2S_STAIRS_W=<halbe Treppenbreite m, Standard 1,5>
 Ausgabe: runs/sim2sim/<tag>.json, runs/videos/sim2sim_<tag>.mp4
 """
 
+import dataclasses
 import json
 import math
 import os
@@ -38,6 +41,13 @@ XML = os.environ.get("S2S_XML", s2s.XML)
 EDS_MAP = chm.MapParams(res=1.0 / 14.0, size=(1.0, 10.0 / 14.0), center_x=0.2, period_steps=5)
 MOUNT = chm.MountParams(rays_w=64, rays_h=36)
 OFFSET = 0.5
+# Fehlerquellen einzeln abschaltbar (S2S_HM_OFF), Felder von chm.ErrorParams
+FEHLERQUELLEN = {"rauschen": dict(sigma0=0.0, k_range=(0.0, 0.0)), "skala": dict(scale_sigma=0.0),
+                 "ausfaelle": dict(dropout_range=(0.0, 0.0)), "fliegend": dict(flying_prob=0.0),
+                 "montage": dict(mount_pos_sigma=0.0, mount_rot_sigma_deg=0.0),
+                 "lage": dict(attitude_sigma_deg=0.0), "latenz": dict(latency_frames=0),
+                 "odometrie": dict(odom_xy_rw=0.0, odom_yaw_rw_deg=0.0),
+                 "zversatz": dict(z_bias_sigma=0.0, z_bias_rw=0.0)}
 
 
 def multi_ray(model, data, pnt, vecs):
@@ -62,6 +72,11 @@ def main():
     policy_path, deploy_path = sys.argv[1], sys.argv[2]
     tag = sys.argv[3] if len(sys.argv) > 3 else "hm_test"
     err = chm.ErrorParams.ideal() if os.environ.get("S2S_HM_ERR", "real") == "ideal" else chm.ErrorParams()
+    off = [q for q in os.environ.get("S2S_HM_OFF", "").split("+") if q]
+    for q in off:
+        err = dataclasses.replace(err, **FEHLERQUELLEN[q])
+    if off:
+        print("Fehlerquellen aus:", off)
     cfg = yaml.safe_load(open(deploy_path))
 
     ids_map = cfg["joint_ids_map"]
@@ -87,9 +102,10 @@ def main():
     if stairs_h > 0:
         spec = mujoco.MjSpec.from_file(XML)
         n_st, tread, x0, plat = 6, 0.30, 1.5, 1.5
+        half_w = float(os.environ.get("S2S_STAIRS_W", "1.5"))
 
         def box(xc, top, lx):
-            spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, size=[lx / 2, 1.5, top / 2],
+            spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, size=[lx / 2, half_w, top / 2],
                                     pos=[xc, 0.0, top / 2], rgba=[0.55, 0.6, 0.68, 1.0])
 
         for i in range(n_st):
@@ -296,7 +312,7 @@ def main():
     bild = {key: round(float(np.mean([i[key] for i in infos if key in i])), 4)
             for key in infos[-1] if key != "rays"} if infos else {}
     out = {"tag": tag, "policy": policy_path, "deploy": deploy_path, "mujoco": mujoco.__version__,
-           "kamera_fehler": "ideal" if err.flying_prob == 0 else "realistisch",
+           "kamera_fehler": "ideal" if err.flying_prob == 0 else "realistisch", "fehler_aus": off,
            "kamera_ursprung_torso_m": np.round(origin_l, 4).tolist(),
            "gestuerzt_bei_s": fell_at, "dauer_s": round(t, 2), "abschnitte": results,
            "treppe_m": stairs_h, "x_ende_m": round(float(data.qpos[0]), 2),
