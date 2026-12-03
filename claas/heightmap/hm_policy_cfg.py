@@ -16,6 +16,8 @@ Laeufe (je eine Variable gegenueber L3):
   H5   = H2, anderer Seed (in der Kette ueber --seed)
 """
 
+import os
+
 from isaaclab.managers import ObservationTermCfg as ObsTerm
 from isaaclab.utils import configclass
 
@@ -31,6 +33,20 @@ ERR_DOPPELT = chm.ErrorParams(
     sigma0=0.004, k_range=(0.004, 0.016), scale_sigma=0.02, dropout_range=(0.0, 0.10),
     mount_pos_sigma=0.02, mount_rot_sigma_deg=2.0, attitude_sigma_deg=0.6, latency_frames=2,
     odom_xy_rw=0.04, odom_yaw_rw_deg=2.0, z_bias_sigma=0.04)
+
+# Staerkere Kamera-Robustheit (H8, 03.12.): Sim2Sim zeigte Gier-Drift auf Treppen durch den
+# Montagefehler (1 cm / 1 Grad). H8 trainiert mit 2 cm / 3 Grad, IMU-Lage 0,6 Grad, 2 Bilder Latenz.
+ERR_ROBUST = chm.ErrorParams(mount_pos_sigma=0.02, mount_rot_sigma_deg=3.0, attitude_sigma_deg=0.6,
+                             latency_frames=2)
+ERR_PROFILE = {"real": chm.ErrorParams, "robust": lambda: ERR_ROBUST, "doppelt": lambda: ERR_DOPPELT}
+
+
+def _err_real() -> chm.ErrorParams:
+    """Fehlermodell der HmCamReal-Tasks. Umgebungsvariable HM_ERR_PROFIL=real|robust|doppelt
+    (Standard real = wie H6), damit ohne neuen Task-Namen andere Fehlerstaerken trainiert werden."""
+    name = os.environ.get("HM_ERR_PROFIL", "real")
+    print(f"[hm_policy_cfg] Kamera-Fehlermodell: {name}")
+    return ERR_PROFILE[name]()
 
 
 def _camera_policy(cfg, err: chm.ErrorParams, name="hm_cam_eds"):
@@ -54,7 +70,7 @@ class HmCamRealEnvCfg(eds.G23TeacherEdsEnvCfg):
 
     def __post_init__(self):
         super().__post_init__()
-        _camera_policy(self, chm.ErrorParams())
+        _camera_policy(self, _err_real())
 
 
 @configclass
@@ -112,7 +128,7 @@ class HmCamRealPlayStairsMidCfg(g23.G23PlayStairsMidCfg):
     def __post_init__(self):
         super().__post_init__()
         eds._eds(self)
-        _camera_policy(self, chm.ErrorParams())
+        _camera_policy(self, _err_real())
 
 
 # Task-Namen stehen in claas/unitree_run.py (dort nur als Text, weil Isaac Lab erst nach dem
