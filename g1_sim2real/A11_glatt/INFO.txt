@@ -1,0 +1,11 @@
+Name:        A11_glatt
+Beschreibung: NEUER HAUPTKANDIDAT: A8 + glatter Boden, glatt 9,6 % statt 39 % Stuerze
+Trainingsjob: 9432218   Lauf: /bigwork/nhkbrc2a/isaac/runs/logs/rsl_rl/unitree_g1_claas_23_roughslip/2026-11-24_00-33-41
+Checkpoint:  model_16995.pt
+Export aus:  runs/claas/play/9432219_FlatPush/exported (Videojob 9432219)
+Erstellt:    2026-11-24T16:01:04+01:00
+
+sha256:
+d9bb2af6489480dfe4b788c5a4abbea567dac6c81d0c3218ac2d5dbf287d0784  policy.onnx
+aa4f42566abd6aab85492fd4a90f0eeb86362c7fcedc1b244bea32da82acd79e  policy.pt
+3f98981897e94fef057c71c296459a97594d709c7534102ab2664659fd2b46ba  deploy.yaml
