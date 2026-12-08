@@ -110,6 +110,12 @@ TASKS = {
     # --- R1 Fussplatzierung (02.12., claas/treppe_fussplatzierung/r1_cfg.py): L3 + Strafe fuer Sohlenpunkte ohne Stuetze ---
     "Unitree-G1-Claas-23-R1-Stuetze": ("claas.treppe_fussplatzierung.r1_cfg:R1StuetzeEnvCfg", "cpr.claas_g1_23dof_eds:G23TeacherEdsPlayStairsMidCfg"),
     "Unitree-G1-Claas-23-R4-Anstossen": ("claas.treppe_fussplatzierung.r4_cfg:R4AnstossenEnvCfg", "cpr.claas_g1_23dof_eds:G23TeacherEdsPlayStairsMidCfg"),
+    # --- S1 Schuh (08.12., claas/schuh_s1/): L3 mit Schuh-Kollisionsform (23,9 cm, Sohle 2,1/1,6 cm) + 0,22 kg je Fuss ---
+    "Unitree-G1-Claas-23-S1-Schuh": ("claas.schuh_s1.s1_schuh_cfg:S1SchuhEnvCfg", "claas.schuh_s1.s1_schuh_cfg:S1SchuhPlayStairsMidCfg"),
+    "Unitree-G1-Claas-23-S1-Schuh-Play-StairsEasy": ("claas.schuh_s1.s1_schuh_cfg:S1SchuhPlayStairsEasyCfg", "claas.schuh_s1.s1_schuh_cfg:S1SchuhPlayStairsEasyCfg"),
+    "Unitree-G1-Claas-23-S1-Schuh-Play-StairsMid": ("claas.schuh_s1.s1_schuh_cfg:S1SchuhPlayStairsMidCfg", "claas.schuh_s1.s1_schuh_cfg:S1SchuhPlayStairsMidCfg"),
+    "Unitree-G1-Claas-23-S1-Schuh-Play-FlatPush": ("claas.schuh_s1.s1_schuh_cfg:S1SchuhPlayFlatPushCfg", "claas.schuh_s1.s1_schuh_cfg:S1SchuhPlayFlatPushCfg"),
+    "Unitree-G1-Claas-23-S1R1-Schuh-Stuetze": ("claas.schuh_s1.s1_schuh_cfg:S1R1SchuhStuetzeEnvCfg", "claas.schuh_s1.s1_schuh_cfg:S1SchuhPlayStairsMidCfg"),
     # Video-Szenarien 29 DoF (jeder Checkpoint aus B1/B2/B3/C passt in jede davon)
     "Unitree-G1-Claas-MS-Play-StairsEasy": (f"{MS}:MsPlayStairsEasyCfg", f"{MS}:MsPlayStairsEasyCfg"),
     "Unitree-G1-Claas-MS-Play-StairsMid": (f"{MS}:MsPlayStairsMidCfg", f"{MS}:MsPlayStairsMidCfg"),

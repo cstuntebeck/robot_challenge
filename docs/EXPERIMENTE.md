@@ -369,6 +369,18 @@ Ergebnisse folgen.
   - Ein Seed.
   - **Empfehlung:** R4 nicht als Startpunkt nehmen, **R1 bleibt Basis.** Das Anstoßen besser über die Fußhöhe vor der Stufe angehen (Idee R5: Fußfreiheit relativ zum höchsten Boden vor der Fußspitze) statt über die Kontaktkraft.
 
+### S1: Robotermodell mit Schuh (08.12., Claas)
+
+- **Frage:** Ändert sich das Laufen auf Treppen, wenn die Simulation den Schuh des echten G1 kennt (Kinder-Turnschuh Gr. 35)? Bisher rechnete jede Policy mit dem nackten, starren Fuß.
+- **Änderung (eine Variable gegenüber L3: der Schuh):**
+  - Kollisionsform jedes Fußes: 4 Quader nach dem Schuh-Umriss statt 4 kleiner Kugeln. Länge 23,9 cm (9,7 cm hinter, 14,2 cm vor dem Knöchel), Breite Ferse/Mitte/Ballen 7,2/8,0/9,8 cm, Sohle Ferse 2,1 cm, Ballen 1,6 cm, Spitze 1 cm aufgebogen.
+  - Fußmasse +0,22 kg je Seite (Annahme, nicht gewogen).
+  - Folgeanpassung, damit die Haltung wie bei L3 bleibt: Starthöhe und `base_height`-Ziel + 1,85 cm (mittlere Sohlendicke).
+  - Code: [`claas/schuh_s1/`](../claas/schuh_s1/README.md). Eigene URDF-Kopie, wird auf dem Cluster aus der Original-URDF erzeugt.
+- **Tasks:** Training `Unitree-G1-Claas-23-S1-Schuh` (ab L3 `model_19995.pt`, 4000 It.), Videos mit Schuh `Unitree-G1-Claas-23-S1-Schuh-Play-*`. Vorbereitet: `Unitree-G1-Claas-23-S1R1-Schuh-Stuetze` (R1-Reward mit Sohlenpunkten des Schuhs).
+- **Start:** `NUR_SMOKE=1 bash claas/schuh_s1/kette_s1.sh` (Kurztest), danach `bash claas/schuh_s1/kette_s1.sh`.
+- **Stand:** Code fertig, Kurztest auf dem Cluster steht noch aus.
+
 ---
 
 ## Stand der Empfehlung (01.12., Auswertung A11 vom 24.11.)
