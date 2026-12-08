@@ -58,3 +58,10 @@ Start ist **R1** (Job 9609395, letzter Checkpoint), weil R1 die Platzierung verb
 - Task: `Unitree-G1-Claas-23-R4-Anstossen`, Kette: `bash /bigwork/nhkbrc2a/isaac/claas/treppe_fussplatzierung/kette_r4.sh` (Smoke → 4000 It. → Videos → M0). Job-IDs in `ergebnisse/r4_jobs.env`.
 - Erwartung: weniger Anstöße beim Aufstieg und mehr Treppenerfolg bei 15–18 cm als R1, Randüberstand bleibt auf R1-Niveau.
 - **Ergebnis (Training 9620030, M0 9620032):** Anstöße beim Aufstieg −40 %, aber Treppenerfolg beim Aufstieg schlechter (12 cm 99 → 68 %, 15 cm 42 → 3 %). R4 wird nicht übernommen, R1 bleibt Basis. Details in [docs/EXPERIMENTE.md](../../docs/EXPERIMENTE.md), Abschnitt R4.
+
+## R5: Fußfreiheit vor der Stufe (08.12.)
+
+Start ist wieder **R1** (Job 9609395), nicht R4. R4 hat gezeigt: Eine Strafe auf die Kontaktkraft beim Anstoßen bremst den Aufstieg. R5 setzt deshalb vor dem Kontakt an. **Eine Variable gegenüber R1:** Reward-Term `fussfreiheit_vorn` (Gewicht −5,0) in [`r5_cfg.py`](r5_cfg.py). Je Fuß in der Luft wird der Boden an 3 Punkten von der Fußspitze bis 10 cm davor abgetastet (Raycast, privilegiert). Strafe = wie viele Meter die Sohlenspitze unter „höchster Boden + 3 cm“ liegt (gekappt bei 10 cm), nur wenn der Fuß nach vorn schwingt. Auf ebenem Boden ist der Term 0, sobald der Fuß 3 cm hoch ist.
+
+- Task: `Unitree-G1-Claas-23-R5-Freiheit`, Kette: `bash /bigwork/nhkbrc2a/isaac/claas/treppe_fussplatzierung/kette_r5.sh` (Smoke → 4000 It. → Videos → M0). Job-IDs in `ergebnisse/r5_jobs.env`.
+- Erwartung: weniger Anstöße beim Aufstieg als R1 (wie R4), aber Treppenerfolg bei 12–15 cm mindestens auf R1-Niveau, Randüberstand bleibt auf R1-Niveau.

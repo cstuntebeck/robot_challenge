@@ -93,12 +93,13 @@ Dazu wie bisher Sturzrate, `error_vel_xy`, `error_vel_yaw`, Terrain-Level. MuJoC
 1. **M0** Basis L3 und L1 messen (ein Auswertejob). **Erledigt 02.12., Job 9604502**, Ergebnis in [EXPERIMENTE.md](EXPERIMENTE.md).
 2. **R1** Stützanteil. **Erledigt 03.12., Job 9609395:** Randüberstand auf −43 %, ab −21 %, aber weniger Vorankommen bei 15–18 cm. Neuer Startpunkt für R4. Details in [EXPERIMENTE.md](EXPERIMENTE.md).
 3. **R4** Anstoßen. **Ausgewertet 08.12., Job 9620030:** Anstöße beim Aufstieg −40 %, aber Treppenerfolg auf 12/15 cm bricht ein (99 → 68 %, 42 → 3 %). Nicht übernehmen, R1 bleibt Basis. Nächster Versuch gegen das Anstoßen: R5. Details in [EXPERIMENTE.md](EXPERIMENTE.md).
-4. **O1** feineres Raster (Ergebnis auch für die Kamera-Heightmap relevant).
-5. **C1** Stufentiefe zufällig (Pflicht vor dem Realtest).
-6. **H1** Planer als Lehrer im Reward; danach H1 oder volles K8 (H2) weiterverfolgen.
-7. **B1** Ballen beim Abstieg, nur wenn R3/R4 stabil sind.
+4. **R5** Fußfreiheit vor der Stufe ab R1 (statt R4). **Läuft ab 08.12.**
+5. **O1** feineres Raster (Ergebnis auch für die Kamera-Heightmap relevant).
+6. **C1** Stufentiefe zufällig (Pflicht vor dem Realtest).
+7. **H1** Planer als Lehrer im Reward; danach H1 oder volles K8 (H2) weiterverfolgen.
+8. **B1** Ballen beim Abstieg, nur wenn R3/R4 stabil sind.
 
-R2, R3, R5, O2, O3, C2, H3 sind Alternativen, falls ein Schritt nicht wirkt. H3 braucht kein Training.
+R2, R3, O2, O3, C2, H3 sind Alternativen, falls ein Schritt nicht wirkt. H3 braucht kein Training.
 
 ## Nachtrag: Schuhe am echten G1 (01.12.)
 
