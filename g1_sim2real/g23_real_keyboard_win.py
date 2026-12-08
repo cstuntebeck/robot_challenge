@@ -199,11 +199,17 @@ class DdsIO:
         self._n_rx = 0
         iface, ip = resolve_net(net)
         if ip:  # Adapter ueber seine IP waehlen (unter Windows robuster als Adaptername)
-            os.environ["CYCLONEDDS_URI"] = (
+            cfg_xml = (
                 '<CycloneDDS><Domain Id="any"><General><Interfaces>'
                 f'<NetworkInterface address="{ip}" priority="default" multicast="default" />'
                 "</Interfaces></General></Domain></CycloneDDS>"
             )
+            os.environ["CYCLONEDDS_URI"] = cfg_xml
+            # Das SDK uebergibt ohne Adapternamen seine eigene "autodetermine"-Konfiguration an Domain()
+            # und ignoriert damit CYCLONEDDS_URI. Mit mehreren aktiven Adaptern (WLAN, VPN, Hyper-V)
+            # landet DDS dann am falschen Adapter (0 Hz). Deshalb die Konfiguration direkt im SDK setzen.
+            import unitree_sdk2py.core.channel as _ch
+            _ch.ChannelConfigAutoDetermine = cfg_xml
             print(f"DDS ueber Netzwerkadapter mit IP {ip}")
             ChannelFactoryInitialize(domain)
         else:
