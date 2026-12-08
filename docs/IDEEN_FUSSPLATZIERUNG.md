@@ -120,7 +120,7 @@ Der echte G1 trägt Kinder-Turnschuhe Größe 35 zur Dämpfung und zum Schutz (F
 
 - **S0 Schuh vermessen:** Umriss, Sohle und Sitz (grob) erledigt. Masse als Annahme gesetzt (0,22 kg). Es fehlt noch eine direkte Messung Schuhferse bis Knöchelachse.
 - **M0 misst den Schuh schon mit:** `randueberstand_schuh_pct` und `schuh_anstoesse_pro_m` prüfen geometrisch einen Schuh-Umriss (Umriss aus der Messung, Parameter `--schuh_*`). Die Sim-Physik ändert sich dadurch nicht.
-- **S1 Kollisionsform des Fußes an den Schuh anpassen** (Umriss + 2 cm Sohle), neuer Lauf ab L3. Umsetzung als eigene Kopie der Roboterbeschreibung unter `claas/`, nicht in `vendor/`. Dasselbe im MuJoCo-Modell für Sim-to-Sim.
+- **S1 Kollisionsform des Fußes an den Schuh anpassen** (Umriss + 2 cm Sohle), neuer Lauf ab L3. Umsetzung als eigene Kopie der Roboterbeschreibung unter `claas/`, nicht in `vendor/`. Dasselbe im MuJoCo-Modell für Sim-to-Sim. **Stand 08.12.:** Isaac-Modell und Task-Configs fertig in [`claas/schuh_s1/`](../claas/schuh_s1/README.md), MuJoCo noch offen.
 - **S2 Nachgiebigen Kontakt am Fuß** einstellen bzw. randomisieren (PhysX „compliant contact“: Steifigkeit und Dämpfung im Fußmaterial) plus Fußmasse +0–0,3 kg (um die Annahme 0,22 kg). Ob sich das pro Reset randomisieren lässt oder nur pro Lauf, muss in Isaac Lab 2.3 geprüft werden.
 
 Reihenfolge: S0 → M0 (mit Schuh-Umriss) → S1 vor dem nächsten Realtest, S2 danach.
