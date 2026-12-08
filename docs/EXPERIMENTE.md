@@ -383,6 +383,32 @@ Ergebnisse folgen.
 
 ---
 
+## Phase 7: Erster Realtest auf dem G1 (08.12., Claas)
+
+### R0: A11 blind am echten Roboter, Steuerung per Tastatur vom Windows-PC
+
+- **Frage:** Läuft der Hauptkandidat A11 ohne Anpassung auf dem echten G1 (Sim-to-Real)?
+- **Aufbau:** Windows-Laptop per Ethernet (DDS) am Roboter, Policy läuft auf dem PC (`g1_sim2real/g23_real_keyboard_win.py`, Setup nach der Anleitung `G1_Windows_Setup` im Obsidian-Vault). Policy `A11_glatt/policy.onnx` (sha256 `d9bb2af6…0784`, Eingang 390 = 78 Werte × Historie 5, Ausgang 23 Aktionen). LowState 1048 Hz. Roboter am Kran, Debug-Modus, Fernbedienung L2+B als Not-Aus. Befehlsgrenzen des Skripts (Standard): vx 0,3 / rückwärts 0,2 / vy 0,2 m/s, **wz 0,3 rad/s**.
+- **Ergebnis (Beobachtung, noch ohne Log-Auswertung):**
+  - Gehen mit W/A/S/D **funktioniert**.
+  - Beim Ausgleichen (Stand, Abfangen) **kippt er immer leicht nach hinten**.
+  - **Drehen (Q/E) geht nicht:** Er dreht nur die Hüfte ein, ohne mit den Füßen nachzusetzen.
+  - Die **Füße stehen relativ nah beieinander**.
+  - **Wegtreten** (Ausfallschritt bei Störung) klappt gut.
+
+**Einordnung und mögliche Ursachen**
+
+| Beobachtung | Mögliche Ursachen | Nächster Schritt |
+| --- | --- | --- |
+| Drehen nur über die Hüfte | (1) Skript begrenzt auf **wz = 0,3 rad/s**, trainiert wurde bis 1,0. Bei kleinem Befehl reicht dem Netz die Gelenkverdrehung, es setzt keinen Schritt. (2) Drehen war schon in der Sim die Schwäche von A11 (Dreh-Fehler ≈ 1,05 rad/s, Phase 5; MuJoCo 0,72 bei 0,8 befohlen). (3) Reibung der Schuhe am Boden höher als in der Sim (μ 0,1–0,9), Füße bleiben „kleben“. | Am Kran mit `--wz 0.6`, dann `0.8` testen. Im Log `wz` (Gyro) gegen Befehl auftragen. Falls weiter schwach: Drehen im Training stärker gewichten (`track_ang_vel_z`) bzw. A5 als Vergleich (dreht besser). |
+| Leichtes Kippen nach hinten | (1) **Schuhe** nicht in der Sim: Ferse ragt ~3,7 cm weiter nach hinten, Sohle 1,6–2,1 cm, ~0,22 kg je Fuß (siehe Wissen/Hardware Schuhe am G1) verschieben Stützfläche und Knöchel-Hebel. (2) Masse/Schwerpunkt des echten Rumpfs (Kabel, Akku) weicht vom URDF ab. (3) Kleiner IMU-Montagefehler oder Offset der Knöchel-Pitch-Gelenke. (4) Motorstärke/kp am echten Roboter niedriger als in der Sim. | Aus dem Log mittleren Pitch (projizierte Gravitation x) im Stand und Knöchel-Pitch gegen `default_joint_pos` vergleichen. Kurztest barfuß gegen mit Schuhen. Im Training Schwerpunkt-DR (z. B. ±3 cm in x) und Schuhgeometrie/-masse ergänzen. |
+| Füße nah beieinander | `default_joint_pos` hat Hüft-Roll 0, die Policy lernt eine schmale Spur, weil kein Reward die Spurbreite fordert. In der Sim fällt das ohne Schuhe weniger auf; die breitere Schuhsohle (9,8 cm Ballen) macht Kollisionen der Füße wahrscheinlicher. | Fußabstand im Log per Vorwärtskinematik messen und mit der Sim vergleichen. Falls zu schmal: Reward für Mindestabstand der Füße (z. B. `feet_distance` ≥ 0,2 m) oder Hüft-Roll-Ausgangsstellung leicht nach außen. |
+| Wegtreten gut | Push-DR und A8-Basis (uneben) wirken wie gewünscht. | Beibehalten. |
+
+**Technischer Befund (Setup):** Unter Windows hat das Unitree-SDK ohne Adapternamen die `CYCLONEDDS_URI` der Skripte ignoriert und auf einem Laptop mit mehreren Adaptern (WLAN, Tailscale, Hyper-V, VirtualBox) den falschen gewählt: 0 Hz Empfang. Lokal in `check_state.py` und `g23_real_keyboard_win.py` behoben, der Fix kommt als eigener PR. Außerdem blockiert Windows Smart App Control neuere mujoco-Versionen, `mujoco==3.3.7` läuft.
+
+**Schluss:** A11 überträgt sich grundsätzlich (Gehen und Abfangen gehen). Vor dem Test ohne Kran zuerst Drehen mit größerem `--wz` klären und die Rückneigung im Log quantifizieren.
+
 ## Stand der Empfehlung (01.12., Auswertung A11 vom 24.11.)
 
 Es gibt zwei Referenzen (Maßstab), je nach Aufgabe. Übersicht als Explosionsansicht: Notion-Seite „Referenz-Policies (Maßstab)“ im Teamspace RobotChallenge.
@@ -399,5 +425,6 @@ Es gibt zwei Referenzen (Maßstab), je nach Aufgabe. Übersicht als Explosionsan
 - L1 kommt in M0 beim Aufstieg keine 6 Stufen hoch: per Video prüfen.
 - ONNX-gegen-TorchScript-Vergleich der Deploy-Pakete (im Container fehlt `onnxruntime`).
 - Mehr Seeds für A11 und A8 (bisher je nur einer).
+- Realtest R0 (08.12.): Drehen mit `--wz 0.6/0.8` prüfen, Rückneigung und Fußabstand im Log auswerten, Schuhe in der Sim abbilden.
 - Gleichverteilung der Reibung ersetzen, z. B. 30 % der Roboter fest auf μ < 0,3, statt nur den Bereich zu erweitern (Lehre aus A9).
 - Raster der Höhenkarte (L3/EDS) mit dem Betreuer abgleichen.
