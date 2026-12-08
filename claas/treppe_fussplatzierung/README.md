@@ -57,3 +57,4 @@ Start ist **R1** (Job 9609395, letzter Checkpoint), weil R1 die Platzierung verb
 
 - Task: `Unitree-G1-Claas-23-R4-Anstossen`, Kette: `bash /bigwork/nhkbrc2a/isaac/claas/treppe_fussplatzierung/kette_r4.sh` (Smoke → 4000 It. → Videos → M0). Job-IDs in `ergebnisse/r4_jobs.env`.
 - Erwartung: weniger Anstöße beim Aufstieg und mehr Treppenerfolg bei 15–18 cm als R1, Randüberstand bleibt auf R1-Niveau.
+- **Ergebnis (Training 9620030, M0 9620032):** Anstöße beim Aufstieg −40 %, aber Treppenerfolg beim Aufstieg schlechter (12 cm 99 → 68 %, 15 cm 42 → 3 %). R4 wird nicht übernommen, R1 bleibt Basis. Details in [docs/EXPERIMENTE.md](../../docs/EXPERIMENTE.md), Abschnitt R4.

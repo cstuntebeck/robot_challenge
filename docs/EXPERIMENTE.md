@@ -332,6 +332,42 @@ Ergebnisse folgen.
   - Ein Seed. L3 hätte in 4000 weiteren Iterationen auch ohne R1 weitergelernt. Der Effekt beim Randüberstand ist aber groß genug, dass ein Kontrolllauf nur bei Bedarf nötig ist.
   - **Empfehlung:** R1 als neuen Startpunkt für R4 (Anstoßen) nehmen. R4 zielt genau auf die gestiegenen Anstöße und das Hängenbleiben an der Setzstufe.
 
+### R4: Strafe fürs Anstoßen (03.12., Claas)
+
+- **Frage:** Stößt die Policy beim Aufstieg seltener an der Setzstufe an und kommt sie dadurch bei 15–18 cm öfter hoch?
+- **Änderung (eine Variable gegenüber R1):** neuer Reward-Term `fuss_anstossen`, Gewicht −1,0. Er zählt je Schritt die Füße, deren waagerechte Kontaktkraft mehr als doppelt so groß ist wie die senkrechte und über 20 N liegt (wie `feet_stumble` in legged_gym und wie die Kennzahl „Anstöße“ in M0). Code: [`claas/treppe_fussplatzierung/r4_cfg.py`](../claas/treppe_fussplatzierung/r4_cfg.py).
+- **Start:** R1 (Job 9609395, `model_23994.pt`), 4000 Iterationen, 4096 Roboter, 4:07 h. Jobs: Smoke 9620029, Training 9620030, Video 9620031, M0 9620032. Videos: `runs/videos/r4_9620030_{StairsEasy,StairsMid,FlatPush}.mp4`.
+- **Training** (Mittel der letzten 100 Iterationen):
+
+  | Kennzahl | R1 | R4 |
+  | --- | --- | --- |
+  | Sturzrate (bad_orientation + base_height) | 1,0 % | 1,4 % |
+  | Geschw.-Fehler [m/s] | 0,349 | 0,359 |
+  | Dreh-Fehler [rad/s] | 1,08 | 1,08 |
+  | Geländestufe | 4,50 | 4,49 |
+  | `sohle_ohne_stuetze` (gewichtet) | −0,08 | −0,09 |
+  | `fuss_anstossen` (gewichtet) | – | −0,012 |
+
+- **M0 auf R4 gegen M0 auf R1** (Mittel über die Stufentiefen):
+
+  | Richtung, Höhe | Erfolg R1 → R4 | Randüberstand | mit Schuh | Anstöße/m | Schuh-Anstöße/m | Neigung | Aufsetzkraft |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | auf 8 cm | 100 → 100 % | 5,4 → 8,4 % | 7,0 → 11,4 % | 2,4 → 2,0 | 2,7 → 2,5 | 2,3 → 4,2° | 1,35 → 1,42 |
+  | auf 12 cm | 99 → 68 % | 7,3 → 8,8 % | 9,3 → 10,8 % | 3,1 → 1,8 | 2,9 → 2,0 | 2,8 → 3,5° | 1,53 → 1,47 |
+  | auf 15 cm | 42 → 3 % | 8,1 → 8,1 % | 10,1 → 10,1 % | 3,3 → 1,6 | 2,8 → 1,8 | 2,9 → 3,2° | 1,63 → 1,46 |
+  | auf 18 cm | 0 → 1 % | 9,1 → 8,4 % | 11,1 → 10,7 % | 3,4 → 1,9 | 3,5 → 2,3 | 3,1 → 3,0° | 1,64 → 1,55 |
+  | ab 8 cm | 100 → 100 % | 7,8 → 8,0 % | 14,4 → 13,9 % | 0,1 → 0,1 | 0,0 → 0,0 | 7,7 → 7,8° | 1,41 → 1,40 |
+  | ab 12 cm | 100 → 100 % | 14,3 → 12,9 % | 22,3 → 19,8 % | 0,4 → 0,1 | 0,3 → 0,0 | 8,7 → 9,2° | 1,56 → 1,55 |
+  | ab 15 cm | 100 → 100 % | 15,6 → 13,7 % | 23,4 → 20,3 % | 0,6 → 0,3 | 0,3 → 0,2 | 9,7 → 9,6° | 1,61 → 1,60 |
+  | ab 18 cm | 90 → 100 % | 17,3 → 18,5 % | 25,1 → 26,8 % | 0,7 → 0,5 | 0,2 → 0,3 | 9,2 → 10,9° | 1,63 → 1,70 |
+
+  Keine Stürze in M0.
+- **Schluss:**
+  - **R4 senkt die Anstöße beim Aufstieg um 40 %** (3,0 → 1,8 je Meter), der Fuß setzt etwas weicher auf. Beim Abstieg halbieren sich die Anstöße, und bei 18 cm ab kommt R4 wieder immer runter (90 → 100 %).
+  - **Aber R4 kommt beim Aufstieg schlechter hoch:** 12 cm 99 → 68 %, 15 cm 42 → 3 %. Vermutung: Die Strafe trifft auch den gewollten Kontakt mit der Setzstufe beim Hochsteigen (Fußspitze drückt waagerecht gegen die Stufe). Die Policy vermeidet das, indem sie zögert, statt den Fuß höher zu heben. Bei Video und Kennzahlen prüfen, ob sie vor der Stufe stehen bleibt.
+  - Der Randüberstand beim Aufstieg bei 8–12 cm wird wieder etwas größer (5,4 → 8,4 % bei 8 cm), beim Abstieg bleibt er gleich. Die Sturzrate im Training steigt leicht (1,0 → 1,4 %).
+  - Ein Seed.
+  - **Empfehlung:** R4 nicht als Startpunkt nehmen, **R1 bleibt Basis.** Das Anstoßen besser über die Fußhöhe vor der Stufe angehen (Idee R5: Fußfreiheit relativ zum höchsten Boden vor der Fußspitze) statt über die Kontaktkraft.
 
 ### S1: Robotermodell mit Schuh (08.12., Claas)
 
@@ -359,7 +395,7 @@ Es gibt zwei Referenzen (Maßstab), je nach Aufgabe. Übersicht als Explosionsan
 
 ## Offene Punkte
 
-- Fußplatzierung auf Treppen (CD2): M0 und R1 fertig (siehe oben), als Nächstes R4 ab R1. Plan: [IDEEN_FUSSPLATZIERUNG.md](IDEEN_FUSSPLATZIERUNG.md).
+- Fußplatzierung auf Treppen (CD2): M0, R1 und R4 fertig (siehe oben). R1 bleibt Basis; R4 kostet zu viel Aufstieg. Als Nächstes R5 (Fußfreiheit vor der Stufe) ab R1 oder O1. Plan: [IDEEN_FUSSPLATZIERUNG.md](IDEEN_FUSSPLATZIERUNG.md).
 - L1 kommt in M0 beim Aufstieg keine 6 Stufen hoch: per Video prüfen.
 - ONNX-gegen-TorchScript-Vergleich der Deploy-Pakete (im Container fehlt `onnxruntime`).
 - Mehr Seeds für A11 und A8 (bisher je nur einer).
