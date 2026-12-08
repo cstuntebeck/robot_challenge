@@ -36,3 +36,6 @@ claas/ext/
 *.pkl
 *.tar
 *.tar.gz
+
+# Persönlicher Ordner
+/noel/
